@@ -34,8 +34,11 @@ namespace Game.Gameplay
         /// <summary>1 = normal grip. Lower values make the chef slide (oil spill).</summary>
         public float TractionMultiplier { get; set; } = 1f;
 
-        /// <summary>When true the chef ignores movement input (freeze, round over).</summary>
+        /// <summary>When true the chef ignores movement input (round over).</summary>
         public bool MovementLocked { get; set; }
+
+        /// <summary>Freeze sabotage: no movement input and no interaction.</summary>
+        public bool IsFrozen { get; set; }
 
         public event Action<ItemType> HeldItemChanged;
         public event Action<Station> Interacted;
@@ -59,7 +62,7 @@ namespace Game.Gameplay
 
         private void FixedUpdate()
         {
-            Vector2 target = MovementLocked ? Vector2.zero : _moveInput * moveSpeed;
+            Vector2 target = MovementLocked || IsFrozen ? Vector2.zero : _moveInput * moveSpeed;
             float maxDelta = acceleration * Mathf.Max(0.01f, TractionMultiplier) * Time.fixedDeltaTime;
             _body.linearVelocity = Vector2.MoveTowards(_body.linearVelocity, target, maxDelta);
         }
@@ -96,7 +99,7 @@ namespace Game.Gameplay
 
         public bool TryInteractWith(Station station)
         {
-            if (station == null || station.Side != side || !IsInRangeOf(station)) return false;
+            if (IsFrozen || station == null || station.Side != side || !IsInRangeOf(station)) return false;
             bool success = station.TryInteract(this);
             if (success) Interacted?.Invoke(station);
             return success;

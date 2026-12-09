@@ -20,6 +20,12 @@ namespace Game.UI
         [SerializeField] private Text roundEndText;
         [SerializeField] private Button restartButton;
 
+        [Header("Sabotage effects")]
+        [SerializeField] private ChefStatus playerStatus;
+        [SerializeField] private Image flourOverlay;
+        [SerializeField] private Text statusText;
+        [SerializeField] private float flourMaxAlpha = 0.88f;
+
         private readonly StringBuilder _sb = new StringBuilder(256);
         private readonly List<ItemType> _items = new List<ItemType>(16);
 
@@ -44,8 +50,28 @@ namespace Game.UI
             timerText.text = $"{seconds / 60}:{seconds % 60:00}";
             timerText.color = seconds <= 10 ? new Color(1f, 0.35f, 0.3f) : Color.white;
 
+            UpdateSabotageEffects();
             playerInfoText.text = BuildSideText(ChefSide.Player, "SEN");
             opponentInfoText.text = BuildSideText(ChefSide.Opponent, "RAKİP AŞÇI");
+        }
+
+        private void UpdateSabotageEffects()
+        {
+            if (playerStatus == null) return;
+            if (flourOverlay != null)
+            {
+                // Full white for most of the effect, fades out during the last 0.6 s.
+                float alpha = flourMaxAlpha * Mathf.Clamp01(playerStatus.FlourRemaining / 0.6f);
+                flourOverlay.enabled = alpha > 0.001f;
+                flourOverlay.color = new Color(1f, 1f, 1f, alpha);
+            }
+            if (statusText != null)
+            {
+                _sb.Clear();
+                if (playerStatus.IsFrozen) _sb.Append("DONDUN! ").Append(playerStatus.FrozenRemaining.ToString("F1")).Append(" sn  ");
+                if (playerStatus.IsOnOil) _sb.Append("KAYIYORSUN!");
+                statusText.text = _sb.ToString();
+            }
         }
 
         private string BuildSideText(ChefSide side, string title)

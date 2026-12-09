@@ -10,9 +10,12 @@ namespace Game.Gameplay
     public interface IOpponentBrain
     {
         OpponentAction ChooseAction(float[] observation);
+
+        /// <summary>Called once when the round ends, with the final state and scores.</summary>
+        void EndRound(float[] finalObservation, int aiScore, int playerScore);
     }
 
-    /// <summary>Stage-2 placeholder brain: uniformly random actions (replaced by the DQN in stage 3).</summary>
+    /// <summary>Uniformly random actions (debugging / baseline).</summary>
     public sealed class RandomOpponentBrain : IOpponentBrain
     {
         private readonly Random _random;
@@ -26,5 +29,7 @@ namespace Game.Gameplay
         {
             return (OpponentAction)_random.Next(OpponentActions.Count);
         }
+
+        public void EndRound(float[] finalObservation, int aiScore, int playerScore) { }
     }
 }

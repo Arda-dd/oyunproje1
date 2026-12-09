@@ -43,8 +43,16 @@ namespace Game.Editor.Setup
             SetRef(round, "playerChef", player);
             SetRef(round, "opponentChef", opponent);
 
+            var opponentController = opponent.GetComponent<OpponentController>();
+            var playerStatus = player.GetComponent<ChefStatus>();
+
+            var sabotage = new GameObject("SabotageSystem").AddComponent<SabotageSystem>();
+            SetRef(sabotage, "target", playerStatus);
+            SetRef(sabotage, "oilSlickPrefab", prefabs.OilSlick.GetComponent<OilSlick>());
+            SetRef(opponentController, "sabotage", sabotage);
+
             CreateEventSystem();
-            CreateHud(round, opponent.GetComponent<OpponentController>());
+            CreateHud(round, opponentController, playerStatus);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
@@ -152,7 +160,7 @@ namespace Game.Editor.Setup
             go.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
         }
 
-        private static void CreateHud(RoundManager round, OpponentController opponent)
+        private static void CreateHud(RoundManager round, OpponentController opponent, ChefStatus playerStatus)
         {
             Canvas canvas = UIFactory.CreateCanvas("HUD");
             GameObject root = canvas.gameObject;
@@ -179,6 +187,21 @@ namespace Game.Editor.Setup
             UIFactory.Anchor(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 6f), new Vector2(600f, 30f));
 
+            AIPanel aiPanel = CreateAIPanel(root.transform, opponent);
+
+            Text status = UIFactory.Label(root.transform, "PlayerStatus", "", 34, TextAnchor.MiddleCenter);
+            status.fontStyle = FontStyle.Bold;
+            status.color = new Color(0.55f, 0.85f, 1f);
+            status.gameObject.AddComponent<Outline>().effectColor = Color.black;
+            UIFactory.Anchor(status.rectTransform, new Vector2(0.25f, 0.5f), new Vector2(0.25f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 150f), new Vector2(700f, 60f));
+
+            // Flour sabotage: white veil over the whole screen (drawn above the panels).
+            Image flour = UIFactory.Panel(root.transform, "FlourOverlay", new Color(1f, 1f, 1f, 0f));
+            Stretch(flour.rectTransform);
+            flour.raycastTarget = false;
+            flour.enabled = false;
+
             // Round end overlay
             Image overlay = UIFactory.Panel(root.transform, "RoundEndPanel", new Color(0f, 0f, 0f, 0.65f));
             Stretch(overlay.rectTransform);
@@ -201,6 +224,38 @@ namespace Game.Editor.Setup
             SetRef(hud, "roundEndPanel", overlay.gameObject);
             SetRef(hud, "roundEndText", result);
             SetRef(hud, "restartButton", restart);
+            SetRef(hud, "playerStatus", playerStatus);
+            SetRef(hud, "flourOverlay", flour);
+            SetRef(hud, "statusText", status);
+        }
+
+        /// <summary>Bottom-centre panel (over the divider, away from every station).</summary>
+        private static AIPanel CreateAIPanel(Transform parent, OpponentController opponent)
+        {
+            Image panel = UIFactory.Panel(parent, "AIPanel", new Color(0.05f, 0.05f, 0.08f, 0.82f));
+            UIFactory.Anchor(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 40f), new Vector2(440f, 300f));
+            panel.raycastTarget = false;
+
+            Text title = UIFactory.Label(panel.transform, "Title", "<b>AI PANELİ</b>  (Q-değerleri)", 19, TextAnchor.UpperLeft);
+            UIFactory.Anchor(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -6f), new Vector2(-24f, 26f));
+
+            var rows = new GameObject("Rows", typeof(RectTransform));
+            var rowsRect = (RectTransform)rows.transform;
+            rowsRect.SetParent(panel.transform, false);
+            UIFactory.Anchor(rowsRect, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -36f), new Vector2(-24f, 156f));
+
+            Text info = UIFactory.Label(panel.transform, "Info", "", 16, TextAnchor.UpperLeft);
+            UIFactory.Anchor(info.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 6f), new Vector2(-24f, 96f));
+
+            var aiPanel = panel.gameObject.AddComponent<AIPanel>();
+            SetRef(aiPanel, "opponent", opponent);
+            SetRef(aiPanel, "rowsRoot", rowsRect);
+            SetRef(aiPanel, "infoText", info);
+            return aiPanel;
         }
     }
 }

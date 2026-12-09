@@ -16,6 +16,7 @@ namespace Game.Editor.Setup
         public GameObject DeliveryWindow;
         public GameObject Counter;
         public GameObject TrashBin;
+        public GameObject OilSlick;
     }
 
     /// <summary>Builds (or overwrites) every gameplay prefab under Assets/Prefabs.</summary>
@@ -40,7 +41,8 @@ namespace Game.Editor.Setup
                 PlateStation = BuildStation<PlateStation>(sprites, "Station_Plate", new Color(0.92f, 0.92f, 0.95f), "Tabak", false, false),
                 DeliveryWindow = BuildStation<DeliveryWindow>(sprites, "Station_Delivery", new Color(0.95f, 0.8f, 0.15f), "Teslim", false, false),
                 Counter = BuildStation<CounterStation>(sprites, "Station_Counter", new Color(0.6f, 0.6f, 0.6f), "Tezgah", true, false),
-                TrashBin = BuildStation<TrashBin>(sprites, "Station_Trash", new Color(0.2f, 0.45f, 0.25f), "Çöp", false, false)
+                TrashBin = BuildStation<TrashBin>(sprites, "Station_Trash", new Color(0.2f, 0.45f, 0.25f), "Çöp", false, false),
+                OilSlick = BuildOilSlick(sprites)
             };
         }
 
@@ -68,9 +70,27 @@ namespace Game.Editor.Setup
             SetInt(chef, "side", (int)side);
             SetRef(chef, "heldItemView", heldView);
 
+            GameObject frozenFx = Child(root, "FrozenFx", Vector3.zero, Vector3.one * 0.95f);
+            AddSprite(frozenFx, sprites.Circle, new Color(0.6f, 0.88f, 1f, 0.7f), 7);
+            frozenFx.SetActive(false);
+            var status = root.AddComponent<ChefStatus>();
+            SetRef(status, "frozenVisual", frozenFx);
+
             if (side == ChefSide.Player) root.AddComponent<PlayerController>();
             else root.AddComponent<OpponentController>();
 
+            return Save(root);
+        }
+
+        private static GameObject BuildOilSlick(PlaceholderSprites sprites)
+        {
+            var root = new GameObject("OilSlick");
+            root.transform.localScale = Vector3.one * 1.3f;
+            AddSprite(root, sprites.Circle, new Color(0.32f, 0.26f, 0.05f, 0.85f), -1);
+            var trigger = root.AddComponent<CircleCollider2D>();
+            trigger.isTrigger = true;
+            trigger.radius = 0.5f;
+            root.AddComponent<OilSlick>();
             return Save(root);
         }
 
