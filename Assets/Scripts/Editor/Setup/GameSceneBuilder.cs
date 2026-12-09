@@ -1,0 +1,206 @@
+using Game.Gameplay;
+using Game.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using static Game.Editor.Setup.EditorSetupUtil;
+
+namespace Game.Editor.Setup
+{
+    /// <summary>
+    /// Builds Assets/Scenes/Game.unity: split kitchen (player left, AI right), walls, stations,
+    /// chefs, round manager and HUD.
+    /// </summary>
+    internal static class GameSceneBuilder
+    {
+        public const string ScenePath = "Assets/Scenes/Game.unity";
+
+        // Kitchen floor spans x [-10, 10], y [-5.5, 3.5]; the top of the screen is left for the HUD.
+        private const float FloorTop = 3.5f;
+        private const float FloorBottom = -5.5f;
+        private const float HalfWidth = 10f;
+        private const float WallThickness = 0.5f;
+        private const float DividerThickness = 0.4f;
+
+        public static void Build(PlaceholderSprites sprites, KitchenPrefabs prefabs)
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            CreateCamera();
+            CreateGlobalLight();
+
+            var kitchen = new GameObject("Kitchen");
+            CreateFloorAndWalls(kitchen, sprites);
+            Chef player = BuildSide(kitchen, prefabs, ChefSide.Player);
+            Chef opponent = BuildSide(kitchen, prefabs, ChefSide.Opponent);
+
+            var round = new GameObject("RoundManager").AddComponent<RoundManager>();
+            SetRef(round, "playerChef", player);
+            SetRef(round, "opponentChef", opponent);
+
+            CreateEventSystem();
+            CreateHud(round, opponent.GetComponent<OpponentController>());
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        private static void CreateCamera()
+        {
+            var go = new GameObject("Main Camera") { tag = "MainCamera" };
+            go.transform.position = new Vector3(0f, 0f, -10f);
+            var camera = go.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = 6f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.12f, 0.12f, 0.14f);
+            go.AddComponent<AudioListener>();
+        }
+
+        private static void CreateGlobalLight()
+        {
+            var go = new GameObject("Global Light 2D");
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Global;
+            light.intensity = 1f;
+        }
+
+        private static void CreateFloorAndWalls(GameObject kitchen, PlaceholderSprites sprites)
+        {
+            float centerY = (FloorTop + FloorBottom) * 0.5f;
+            float height = FloorTop - FloorBottom;
+
+            var floor = new GameObject("Floor");
+            floor.transform.SetParent(kitchen.transform, false);
+            Block(floor, "PlayerFloor", new Vector2(-HalfWidth * 0.5f, centerY), new Vector2(HalfWidth, height),
+                new Color(0.86f, 0.82f, 0.72f), -10, sprites, false);
+            Block(floor, "OpponentFloor", new Vector2(HalfWidth * 0.5f, centerY), new Vector2(HalfWidth, height),
+                new Color(0.78f, 0.74f, 0.8f), -10, sprites, false);
+
+            var walls = new GameObject("Walls");
+            walls.transform.SetParent(kitchen.transform, false);
+            Color wallColor = new Color(0.25f, 0.2f, 0.18f);
+            float fullWidth = HalfWidth * 2f + WallThickness * 2f;
+            Block(walls, "Top", new Vector2(0f, FloorTop + WallThickness * 0.5f), new Vector2(fullWidth, WallThickness), wallColor, -5, sprites, true);
+            Block(walls, "Bottom", new Vector2(0f, FloorBottom - WallThickness * 0.5f), new Vector2(fullWidth, WallThickness), wallColor, -5, sprites, true);
+            Block(walls, "Left", new Vector2(-HalfWidth - WallThickness * 0.5f, centerY), new Vector2(WallThickness, height), wallColor, -5, sprites, true);
+            Block(walls, "Right", new Vector2(HalfWidth + WallThickness * 0.5f, centerY), new Vector2(WallThickness, height), wallColor, -5, sprites, true);
+            Block(walls, "Divider", new Vector2(0f, centerY), new Vector2(DividerThickness, height), wallColor, -5, sprites, true);
+        }
+
+        private static void Block(GameObject parent, string name, Vector2 center, Vector2 size, Color color,
+            int sortingOrder, PlaceholderSprites sprites, bool solid)
+        {
+            GameObject go = Child(parent, name, center, new Vector3(size.x, size.y, 1f));
+            AddSprite(go, sprites.Square, color, sortingOrder);
+            if (solid) go.AddComponent<BoxCollider2D>(); // unit box, scaled by the transform
+        }
+
+        /// <summary>Player side is on the left (x &lt; 0), opponent side mirrored on the right.</summary>
+        private static Chef BuildSide(GameObject kitchen, KitchenPrefabs prefabs, ChefSide side)
+        {
+            float mirror = side == ChefSide.Player ? -1f : 1f;
+            var root = new GameObject(side == ChefSide.Player ? "PlayerSide" : "OpponentSide");
+            root.transform.SetParent(kitchen.transform, false);
+
+            Vector2 P(float x, float y) => new Vector2(x * mirror, y);
+
+            Crate(root, prefabs.Crate, side, P(9.3f, 1.0f), ItemType.Tomato, "Domates");
+            Crate(root, prefabs.Crate, side, P(9.3f, -1.6f), ItemType.Potato, "Patates");
+            Place(root, prefabs.CuttingBoard, side, P(6.5f, 2.8f));
+            Place(root, prefabs.PlateStation, side, P(4.0f, 2.8f));
+            Place(root, prefabs.Stove, side, P(6.5f, -4.8f));
+            Place(root, prefabs.Counter, side, P(4.0f, -4.8f));
+            Place(root, prefabs.TrashBin, side, P(9.3f, -4.8f));
+            Place(root, prefabs.DeliveryWindow, side, P(0.8f, -1.0f));
+
+            GameObject chefPrefab = side == ChefSide.Player ? prefabs.PlayerChef : prefabs.OpponentChef;
+            var chefGo = (GameObject)PrefabUtility.InstantiatePrefab(chefPrefab);
+            chefGo.transform.SetParent(root.transform, false);
+            chefGo.transform.position = P(5f, -1f);
+            return chefGo.GetComponent<Chef>();
+        }
+
+        private static GameObject Place(GameObject parent, GameObject prefab, ChefSide side, Vector2 position)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            go.transform.SetParent(parent.transform, false);
+            go.transform.position = position;
+            SetInt(go.GetComponent<Station>(), "side", (int)side);
+            return go;
+        }
+
+        private static void Crate(GameObject parent, GameObject prefab, ChefSide side, Vector2 position, ItemType item, string label)
+        {
+            GameObject go = Place(parent, prefab, side, position);
+            go.name = $"Crate_{item}";
+            SetInt(go.GetComponent<IngredientCrate>(), "provides", (int)item);
+            Text text = go.GetComponentInChildren<Text>();
+            text.text = label;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(text);
+            AddSprite(Child(go, "Sample", new Vector3(0f, 0.15f, 0f), Vector3.one * 0.45f),
+                AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArt.Folder + "/Circle.png"), ItemColors.Get(item), 1);
+        }
+
+        private static void CreateEventSystem()
+        {
+            var go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            go.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
+        }
+
+        private static void CreateHud(RoundManager round, OpponentController opponent)
+        {
+            Canvas canvas = UIFactory.CreateCanvas("HUD");
+            GameObject root = canvas.gameObject;
+
+            Image topBar = UIFactory.Panel(root.transform, "TopBar", new Color(0f, 0f, 0f, 0.6f));
+            UIFactory.Anchor(topBar.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                Vector2.zero, new Vector2(0f, 205f));
+
+            Text timer = UIFactory.Label(root.transform, "Timer", "2:30", 64, TextAnchor.UpperCenter);
+            timer.fontStyle = FontStyle.Bold;
+            UIFactory.Anchor(timer.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -12f), new Vector2(300f, 90f));
+
+            Text playerInfo = UIFactory.Label(root.transform, "PlayerInfo", "", 22, TextAnchor.UpperLeft);
+            UIFactory.Anchor(playerInfo.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(30f, -14f), new Vector2(770f, 185f));
+
+            Text opponentInfo = UIFactory.Label(root.transform, "OpponentInfo", "", 22, TextAnchor.UpperRight);
+            UIFactory.Anchor(opponentInfo.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-30f, -14f), new Vector2(770f, 185f));
+
+            Text hint = UIFactory.Label(root.transform, "ControlsHint", "WASD: Hareket   E: Etkileşim", 20, TextAnchor.LowerCenter);
+            hint.color = new Color(1f, 1f, 1f, 0.7f);
+            UIFactory.Anchor(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 6f), new Vector2(600f, 30f));
+
+            // Round end overlay
+            Image overlay = UIFactory.Panel(root.transform, "RoundEndPanel", new Color(0f, 0f, 0f, 0.65f));
+            Stretch(overlay.rectTransform);
+            Image box = UIFactory.Panel(overlay.transform, "Box", new Color(0.15f, 0.15f, 0.18f, 0.97f));
+            UIFactory.Anchor(box.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(720f, 420f));
+            Text result = UIFactory.Label(box.transform, "Result", "", 46, TextAnchor.MiddleCenter);
+            UIFactory.Anchor(result.rectTransform, new Vector2(0f, 0.35f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, Vector2.zero);
+            Button restart = UIFactory.Button(box.transform, "RestartButton", "Yeni Tur");
+            UIFactory.Anchor((RectTransform)restart.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 45f), new Vector2(320f, 80f));
+
+            var hud = root.AddComponent<GameHUD>();
+            SetRef(hud, "round", round);
+            SetRef(hud, "opponent", opponent);
+            SetRef(hud, "timerText", timer);
+            SetRef(hud, "playerInfoText", playerInfo);
+            SetRef(hud, "opponentInfoText", opponentInfo);
+            SetRef(hud, "roundEndPanel", overlay.gameObject);
+            SetRef(hud, "roundEndText", result);
+            SetRef(hud, "restartButton", restart);
+        }
+    }
+}
