@@ -112,3 +112,16 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# --- Project additions ---
+# CI / test runner output
+/[Aa]rtifacts/
+/CodeCoverage/
+TestResults*.xml
+# WebGL / player builds
+/[Bb]uild*/
+/WebGL*/
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
