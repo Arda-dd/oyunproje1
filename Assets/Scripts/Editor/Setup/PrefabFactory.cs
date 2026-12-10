@@ -1,0 +1,120 @@
+using Game.Gameplay;
+using UnityEditor;
+using UnityEngine;
+using static Game.Editor.Setup.EditorSetupUtil;
+
+namespace Game.Editor.Setup
+{
+    internal sealed class KitchenPrefabs
+    {
+        public GameObject PlayerChef;
+        public GameObject OpponentChef;
+        public GameObject Crate;
+        public GameObject CuttingBoard;
+        public GameObject Stove;
+        public GameObject PlateStation;
+        public GameObject DeliveryWindow;
+        public GameObject Counter;
+        public GameObject TrashBin;
+    }
+
+    /// <summary>Builds (or overwrites) every gameplay prefab under Assets/Prefabs.</summary>
+    internal static class PrefabFactory
+    {
+        public const string Folder = "Assets/Prefabs";
+        public const float StationSize = 1.2f;
+
+        public static readonly Color PlayerColor = new Color(0.25f, 0.55f, 1f);
+        public static readonly Color OpponentColor = new Color(1f, 0.35f, 0.3f);
+
+        public static KitchenPrefabs BuildAll(PlaceholderSprites sprites)
+        {
+            EnsureFolder(Folder);
+            return new KitchenPrefabs
+            {
+                PlayerChef = BuildChef(sprites, "Chef_Player", ChefSide.Player, PlayerColor, "SEN"),
+                OpponentChef = BuildChef(sprites, "Chef_Opponent", ChefSide.Opponent, OpponentColor, "RAKİP"),
+                Crate = BuildStation<IngredientCrate>(sprites, "Station_Crate", new Color(0.55f, 0.38f, 0.2f), "Kasa", false, false),
+                CuttingBoard = BuildStation<CuttingBoard>(sprites, "Station_CuttingBoard", new Color(0.85f, 0.7f, 0.45f), "Doğrama", true, true),
+                Stove = BuildStation<StoveStation>(sprites, "Station_Stove", new Color(0.3f, 0.3f, 0.35f), "Ocak", true, true),
+                PlateStation = BuildStation<PlateStation>(sprites, "Station_Plate", new Color(0.92f, 0.92f, 0.95f), "Tabak", false, false),
+                DeliveryWindow = BuildStation<DeliveryWindow>(sprites, "Station_Delivery", new Color(0.95f, 0.8f, 0.15f), "Teslim", false, false),
+                Counter = BuildStation<CounterStation>(sprites, "Station_Counter", new Color(0.6f, 0.6f, 0.6f), "Tezgah", true, false),
+                TrashBin = BuildStation<TrashBin>(sprites, "Station_Trash", new Color(0.2f, 0.45f, 0.25f), "Çöp", false, false)
+            };
+        }
+
+        private static GameObject BuildChef(PlaceholderSprites sprites, string name, ChefSide side, Color color, string tag)
+        {
+            var root = new GameObject(name);
+
+            var body = root.AddComponent<Rigidbody2D>();
+            body.gravityScale = 0f;
+            body.freezeRotation = true;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            var collider = root.AddComponent<CircleCollider2D>();
+            collider.radius = 0.35f;
+
+            AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * 0.7f), sprites.Circle, color, 5);
+
+            GameObject held = Child(root, "HeldItem", new Vector3(0f, 0.45f, 0f), Vector3.one * 0.35f);
+            AddSprite(held, sprites.Circle, Color.white, 6);
+            var heldView = held.AddComponent<ItemView>();
+
+            WorldLabel(root, tag, new Vector3(0f, 0.85f, 0f), 26, color);
+
+            var chef = root.AddComponent<Chef>();
+            SetInt(chef, "side", (int)side);
+            SetRef(chef, "heldItemView", heldView);
+
+            if (side == ChefSide.Player) root.AddComponent<PlayerController>();
+            else root.AddComponent<OpponentController>();
+
+            return Save(root);
+        }
+
+        private static GameObject BuildStation<T>(PlaceholderSprites sprites, string name, Color color, string label,
+            bool withItemView, bool withProgressBar) where T : Station
+        {
+            var root = new GameObject(name);
+            AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * StationSize), sprites.Square, color, 0);
+            var collider = root.AddComponent<BoxCollider2D>();
+            collider.size = Vector2.one * StationSize;
+
+            var station = root.AddComponent<T>();
+
+            if (withItemView)
+            {
+                GameObject item = Child(root, "Item", new Vector3(0f, 0.1f, 0f), Vector3.one * 0.5f);
+                AddSprite(item, sprites.Circle, Color.white, 2);
+                SetRef(station, "itemView", item.AddComponent<ItemView>());
+            }
+
+            if (withProgressBar)
+            {
+                GameObject bar = Child(root, "ProgressBar", new Vector3(0f, 0.8f, 0f), Vector3.one);
+                SpriteRenderer background = AddSprite(Child(bar, "Background", Vector3.zero, new Vector3(1f, 0.15f, 1f)),
+                    sprites.Square, new Color(0.1f, 0.1f, 0.1f, 0.85f), 3);
+                SpriteRenderer fill = AddSprite(Child(bar, "Fill", Vector3.zero, new Vector3(1f, 0.11f, 1f)),
+                    sprites.Square, Color.green, 4);
+                var view = bar.AddComponent<ProgressBarView>();
+                SetRef(view, "background", background);
+                SetRef(view, "fill", fill);
+                background.enabled = false;
+                fill.enabled = false;
+                SetRef(station, "progressBar", view);
+            }
+
+            WorldLabel(root, label, new Vector3(0f, -0.38f, 0f), 24);
+            return Save(root);
+        }
+
+        private static GameObject Save(GameObject root)
+        {
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Folder}/{root.name}.prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+    }
+}
