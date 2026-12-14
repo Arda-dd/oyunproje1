@@ -50,6 +50,7 @@ namespace Game.Editor.Setup
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) return null;
             if (importer.textureType != TextureImporterType.Sprite ||
+                importer.spriteImportMode != SpriteImportMode.Single ||
                 !Mathf.Approximately(importer.spritePixelsPerUnit, PixelsPerUnit))
             {
                 importer.textureType = TextureImporterType.Sprite;

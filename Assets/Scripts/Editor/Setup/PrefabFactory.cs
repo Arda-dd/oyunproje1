@@ -30,6 +30,7 @@ namespace Game.Editor.Setup
         public static readonly Color OpponentColor = new Color(1f, 0.35f, 0.3f);
 
         private const string KitchenArtFolder = "Assets/Art/Kitchen";
+        private const string OilPuddlePath = "Assets/Art/Effects/oil_puddle.png";
 
         private static ItemSpriteLibrary s_items;
 
@@ -114,7 +115,11 @@ namespace Game.Editor.Setup
         {
             var root = new GameObject("OilSlick");
             root.transform.localScale = Vector3.one * 1.3f;
-            AddSprite(root, sprites.Circle, new Color(0.32f, 0.26f, 0.05f, 0.85f), -1);
+            Sprite puddle = ItemArt.LoadAsSprite(OilPuddlePath);
+            if (puddle != null)
+                AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * FitScale(puddle, 1f)), puddle, Color.white, -1);
+            else
+                AddSprite(root, sprites.Circle, new Color(0.32f, 0.26f, 0.05f, 0.85f), -1);
             var trigger = root.AddComponent<CircleCollider2D>();
             trigger.isTrigger = true;
             trigger.radius = 0.5f;
