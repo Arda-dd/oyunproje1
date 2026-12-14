@@ -58,7 +58,9 @@ namespace Game.Gameplay
                 OilActiveOnPlayerSide = _sabotage != null && _sabotage.OilActive,
                 OwnRecipeIsSoup = ownRecipe == RecipeBook.Soup,
                 PlayerRecipeIsSoup = playerRecipe == RecipeBook.Soup,
-                OwnHoldingItem = _self.IsHoldingSomething
+                OwnHoldingItem = _self.IsHoldingSomething,
+                ReverseControlsCooldown = cooldowns?.Normalized(SabotageType.ReverseControls) ?? 1f,
+                PlayerReversed = playerStatus != null && playerStatus.IsReversed
             };
         }
 

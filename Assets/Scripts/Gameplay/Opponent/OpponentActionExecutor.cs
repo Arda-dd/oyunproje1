@@ -36,6 +36,7 @@ namespace Game.Gameplay
             _handlers[(int)OpponentAction.OilSpill] = () => Behave(_standBehaviour, sabotage.TryOilSpill());
             _handlers[(int)OpponentAction.StealIngredient] = () => Behave(_standBehaviour, sabotage.TrySteal());
             _handlers[(int)OpponentAction.Idle] = () => Behave(_standBehaviour, ActionOutcome.Neutral);
+            _handlers[(int)OpponentAction.ReverseControls] = () => Behave(_standBehaviour, sabotage.TryReverseControls());
         }
 
         public ActionOutcome Execute(OpponentAction action)

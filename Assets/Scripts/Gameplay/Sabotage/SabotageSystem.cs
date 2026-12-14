@@ -47,6 +47,12 @@ namespace Game.Gameplay
             target.ApplyFreeze(settings.FreezeDuration);
             return Report(SabotageType.Freeze, ActionOutcome.Hit);
         }
+        public ActionOutcome TryReverseControls()
+        {
+            if (!Use(SabotageType.ReverseControls)) return Report(SabotageType.ReverseControls, ActionOutcome.Wasted);
+            target.ApplyReverse(settings.ReverseControlsDuration);
+            return Report(SabotageType.ReverseControls, ActionOutcome.Hit);
+        }
 
         /// <summary>Placing oil is neutral; the hit reward comes when the player steps on it.</summary>
         public ActionOutcome TryOilSpill()
