@@ -8,11 +8,16 @@ namespace Game.Gameplay
     [RequireComponent(typeof(Collider2D))]
     public sealed class OilSlick : MonoBehaviour
     {
+        private static readonly List<OilSlick> s_active = new List<OilSlick>();
+
         private readonly List<ChefStatus> _inside = new List<ChefStatus>();
         private float _remaining = 8f;
         private bool _hitReported;
 
         public static int ActiveCount { get; private set; }
+
+        /// <summary>Slicks currently on the floor (BotPlayer reads their positions).</summary>
+        public static IReadOnlyList<OilSlick> Active => s_active;
 
         /// <summary>Fired the first time a chef steps on this slick.</summary>
         public event Action<OilSlick> FirstContact;
@@ -20,18 +25,27 @@ namespace Game.Gameplay
         public bool HasBeenSteppedOn => _hitReported;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => ActiveCount = 0;
+        private static void ResetStatics()
+        {
+            ActiveCount = 0;
+            s_active.Clear();
+        }
 
         public void Initialize(float lifetime)
         {
             _remaining = lifetime;
         }
 
-        private void OnEnable() => ActiveCount++;
+        private void OnEnable()
+        {
+            ActiveCount++;
+            s_active.Add(this);
+        }
 
         private void OnDisable()
         {
             ActiveCount--;
+            s_active.Remove(this);
             foreach (ChefStatus status in _inside)
                 if (status != null) status.ExitOil();
             _inside.Clear();

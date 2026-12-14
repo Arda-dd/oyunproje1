@@ -99,6 +99,9 @@ namespace Game.Gameplay
             if (held == needed) return stepStation;
             if (held != ItemType.None) return Disposal(side, held);
 
+            // Cooked soup still sits in the pot (progress already counts it): go take it out.
+            if (stove != null && stove.StoredItem == needed) return stove;
+
             // Hands empty: the needed item lies on a station. On the board it may simply need chopping.
             Station holder = FindStationHolding(side, needed);
             return holder ?? stepStation;
