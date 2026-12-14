@@ -28,6 +28,8 @@ namespace Game.Editor.Setup
         public static readonly Color PlayerColor = new Color(0.25f, 0.55f, 1f);
         public static readonly Color OpponentColor = new Color(1f, 0.35f, 0.3f);
 
+        private const string KitchenArtFolder = "Assets/Art/Kitchen";
+
         public static KitchenPrefabs BuildAll(PlaceholderSprites sprites)
         {
             EnsureFolder(Folder);
@@ -35,10 +37,10 @@ namespace Game.Editor.Setup
             {
                 PlayerChef = BuildChef(sprites, "Chef_Player", ChefSide.Player, PlayerColor, "SEN"),
                 OpponentChef = BuildChef(sprites, "Chef_Opponent", ChefSide.Opponent, OpponentColor, "RAKİP"),
-                Crate = BuildStation<IngredientCrate>(sprites, "Station_Crate", new Color(0.55f, 0.38f, 0.2f), "Kasa", false, false),
-                CuttingBoard = BuildStation<CuttingBoard>(sprites, "Station_CuttingBoard", new Color(0.85f, 0.7f, 0.45f), "Doğrama", true, true),
-                Stove = BuildStation<StoveStation>(sprites, "Station_Stove", new Color(0.3f, 0.3f, 0.35f), "Ocak", true, true),
-                PlateStation = BuildStation<PlateStation>(sprites, "Station_Plate", new Color(0.92f, 0.92f, 0.95f), "Tabak", false, false),
+                Crate = BuildStation<IngredientCrate>(sprites, "Station_Crate", new Color(0.55f, 0.38f, 0.2f), "Kasa", false, false, LoadKitchenSprite("basket")),
+                CuttingBoard = BuildStation<CuttingBoard>(sprites, "Station_CuttingBoard", new Color(0.85f, 0.7f, 0.45f), "Doğrama", true, true, LoadKitchenSprite("cutting_board")),
+                Stove = BuildStation<StoveStation>(sprites, "Station_Stove", new Color(0.3f, 0.3f, 0.35f), "Ocak", true, true, LoadKitchenSprite("stove")),
+                PlateStation = BuildStation<PlateStation>(sprites, "Station_Plate", new Color(0.92f, 0.92f, 0.95f), "Tabak", false, false, LoadKitchenSprite("bowls")),
                 DeliveryWindow = BuildStation<DeliveryWindow>(sprites, "Station_Delivery", new Color(0.95f, 0.8f, 0.15f), "Teslim", false, false),
                 Counter = BuildStation<CounterStation>(sprites, "Station_Counter", new Color(0.6f, 0.6f, 0.6f), "Tezgah", true, false),
                 TrashBin = BuildStation<TrashBin>(sprites, "Station_Trash", new Color(0.2f, 0.45f, 0.25f), "Çöp", false, false),
@@ -95,10 +97,13 @@ namespace Game.Editor.Setup
         }
 
         private static GameObject BuildStation<T>(PlaceholderSprites sprites, string name, Color color, string label,
-            bool withItemView, bool withProgressBar) where T : Station
+            bool withItemView, bool withProgressBar, Sprite art = null) where T : Station
         {
             var root = new GameObject(name);
-            AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * StationSize), sprites.Square, color, 0);
+            if (art != null)
+                AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * FitScale(art, StationSize)), art, Color.white, 0);
+            else
+                AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * StationSize), sprites.Square, color, 0);
             var collider = root.AddComponent<BoxCollider2D>();
             collider.size = Vector2.one * StationSize;
 
@@ -128,6 +133,20 @@ namespace Game.Editor.Setup
 
             WorldLabel(root, label, new Vector3(0f, -0.38f, 0f), 24);
             return Save(root);
+        }
+
+        private static float FitScale(Sprite sprite, float targetSize)
+        {
+            Vector2 size = sprite.bounds.size;
+            return targetSize / Mathf.Max(size.x, size.y);
+        }
+
+        private static Sprite LoadKitchenSprite(string fileName)
+        {
+            string path = $"{KitchenArtFolder}/{fileName}.png";
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null) Debug.LogWarning($"[Setup] Sprite not found: {path}. Using placeholder.");
+            return sprite;
         }
 
         private static GameObject Save(GameObject root)
