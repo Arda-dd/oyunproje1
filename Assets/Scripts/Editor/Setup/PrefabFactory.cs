@@ -46,9 +46,9 @@ namespace Game.Editor.Setup
                 CuttingBoard = BuildStation<CuttingBoard>(sprites, "Station_CuttingBoard", new Color(0.85f, 0.7f, 0.45f), "Doğrama", true, true, LoadKitchenSprite("cutting_board")),
                 Stove = BuildStation<StoveStation>(sprites, "Station_Stove", new Color(0.3f, 0.3f, 0.35f), "Ocak", true, true, LoadKitchenSprite("stove")),
                 PlateStation = BuildStation<PlateStation>(sprites, "Station_Plate", new Color(0.92f, 0.92f, 0.95f), "Tabak", false, false, LoadKitchenSprite("bowls")),
-                DeliveryWindow = BuildStation<DeliveryWindow>(sprites, "Station_Delivery", new Color(0.95f, 0.8f, 0.15f), "Teslim", false, false),
-                Counter = BuildStation<CounterStation>(sprites, "Station_Counter", new Color(0.6f, 0.6f, 0.6f), "Tezgah", true, false),
-                TrashBin = BuildStation<TrashBin>(sprites, "Station_Trash", new Color(0.2f, 0.45f, 0.25f), "Çöp", false, false),
+                DeliveryWindow = BuildStation<DeliveryWindow>(sprites, "Station_Delivery", new Color(0.95f, 0.8f, 0.15f), "Teslim", false, false, LoadKitchenSprite("delivery")),
+                Counter = BuildStation<CounterStation>(sprites, "Station_Counter", new Color(0.6f, 0.6f, 0.6f), "Tezgah", true, false, LoadKitchenSprite("counter")),
+                TrashBin = BuildStation<TrashBin>(sprites, "Station_Trash", new Color(0.2f, 0.45f, 0.25f), "Çöp", false, false, LoadKitchenSprite("trash_bin")),
                 OilSlick = BuildOilSlick(sprites),
                 Items = s_items
             };
@@ -177,7 +177,7 @@ namespace Game.Editor.Setup
         private static Sprite LoadKitchenSprite(string fileName)
         {
             string path = $"{KitchenArtFolder}/{fileName}.png";
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            Sprite sprite = ItemArt.LoadAsSprite(path);
             if (sprite == null) Debug.LogWarning($"[Setup] Sprite not found: {path}. Using placeholder.");
             return sprite;
         }
