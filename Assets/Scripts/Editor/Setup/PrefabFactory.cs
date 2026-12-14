@@ -39,8 +39,8 @@ namespace Game.Editor.Setup
             s_items = ItemArt.EnsureLibrary();
             return new KitchenPrefabs
             {
-                PlayerChef = BuildChef(sprites, "Chef_Player", ChefSide.Player, PlayerColor, "SEN"),
-                OpponentChef = BuildChef(sprites, "Chef_Opponent", ChefSide.Opponent, OpponentColor, "RAKİP"),
+                PlayerChef = BuildChef(sprites, "Chef_Player", ChefSide.Player, PlayerColor, "SEN", ChefArt.Ensure("Player")),
+                OpponentChef = BuildChef(sprites, "Chef_Opponent", ChefSide.Opponent, OpponentColor, "RAKİP", ChefArt.Ensure("Opponent")),
                 Crate = BuildStation<IngredientCrate>(sprites, "Station_Crate", new Color(0.55f, 0.38f, 0.2f), "Kasa", false, false, LoadKitchenSprite("basket")),
                 CuttingBoard = BuildStation<CuttingBoard>(sprites, "Station_CuttingBoard", new Color(0.85f, 0.7f, 0.45f), "Doğrama", true, true, LoadKitchenSprite("cutting_board")),
                 Stove = BuildStation<StoveStation>(sprites, "Station_Stove", new Color(0.3f, 0.3f, 0.35f), "Ocak", true, true, LoadKitchenSprite("stove")),
@@ -53,7 +53,8 @@ namespace Game.Editor.Setup
             };
         }
 
-        private static GameObject BuildChef(PlaceholderSprites sprites, string name, ChefSide side, Color color, string tag)
+        private static GameObject BuildChef(PlaceholderSprites sprites, string name, ChefSide side, Color color, string tag,
+            ChefArt.Result art)
         {
             var root = new GameObject(name);
 
@@ -65,14 +66,25 @@ namespace Game.Editor.Setup
             var collider = root.AddComponent<CircleCollider2D>();
             collider.radius = 0.35f;
 
-            AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * 0.7f), sprites.Circle, color, 5);
+            SpriteRenderer bodyRenderer;
+            float heldY = 0.45f, labelY = 0.85f;
+            if (art != null)
+            {
+                bodyRenderer = AddSprite(Child(root, ChefArt.BodyPath, new Vector3(0f, 0.2f, 0f), Vector3.one), art.IdleSprite, Color.white, 5);
+                heldY = 0.95f;
+                labelY = 1.35f;
+            }
+            else
+            {
+                bodyRenderer = AddSprite(Child(root, ChefArt.BodyPath, Vector3.zero, Vector3.one * 0.7f), sprites.Circle, color, 5);
+            }
 
-            GameObject held = Child(root, "HeldItem", new Vector3(0f, 0.45f, 0f), Vector3.one * 0.35f);
+            GameObject held = Child(root, "HeldItem", new Vector3(0f, heldY, 0f), Vector3.one * 0.35f);
             AddSprite(held, sprites.Circle, Color.white, 6);
             var heldView = held.AddComponent<ItemView>();
             SetRef(heldView, "library", s_items);
 
-            WorldLabel(root, tag, new Vector3(0f, 0.85f, 0f), 26, color);
+            WorldLabel(root, tag, new Vector3(0f, labelY, 0f), 26, color);
 
             var chef = root.AddComponent<Chef>();
             SetInt(chef, "side", (int)side);
@@ -86,6 +98,14 @@ namespace Game.Editor.Setup
 
             if (side == ChefSide.Player) root.AddComponent<PlayerController>();
             else root.AddComponent<OpponentController>();
+
+            if (art != null)
+            {
+                var animator = root.AddComponent<Animator>();
+                animator.runtimeAnimatorController = art.Controller;
+                var chefAnimator = root.AddComponent<ChefAnimator>();
+                SetRef(chefAnimator, "body", bodyRenderer);
+            }
 
             return Save(root);
         }

@@ -45,7 +45,7 @@ namespace Game.Editor.Setup
             return library;
         }
 
-        private static Sprite LoadAsSprite(string path)
+        internal static Sprite LoadAsSprite(string path)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) return null;
