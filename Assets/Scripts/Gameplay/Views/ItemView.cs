@@ -2,22 +2,49 @@ using UnityEngine;
 
 namespace Game.Gameplay
 {
-    /// <summary>Placeholder item visual: a tinted sprite, hidden when empty.</summary>
+    /// <summary>Shows the item sprite from the library, or a tinted placeholder if none.</summary>
     [RequireComponent(typeof(SpriteRenderer))]
     public sealed class ItemView : MonoBehaviour
     {
+        [SerializeField] private ItemSpriteLibrary library;
+
         private SpriteRenderer _renderer;
+        private Sprite _fallbackSprite;
+        private Vector3 _baseScale;
+        private bool _initialized;
 
         private void Awake()
         {
+            Initialize();
+        }
+
+        private void Initialize()
+        {
+            if (_initialized) return;
             _renderer = GetComponent<SpriteRenderer>();
+            _fallbackSprite = _renderer.sprite;
+            _baseScale = transform.localScale;
+            _initialized = true;
         }
 
         public void SetItem(ItemType item)
         {
-            if (_renderer == null) _renderer = GetComponent<SpriteRenderer>();
+            Initialize();
             _renderer.enabled = item != ItemType.None;
-            _renderer.color = ItemColors.Get(item);
+
+            Sprite art = library != null ? library.Get(item) : null;
+            if (art != null)
+            {
+                _renderer.sprite = art;
+                _renderer.color = Color.white;
+                transform.localScale = _baseScale * ItemSpriteLibrary.FitScale(art);
+            }
+            else
+            {
+                _renderer.sprite = _fallbackSprite;
+                _renderer.color = ItemColors.Get(item);
+                transform.localScale = _baseScale;
+            }
         }
     }
 

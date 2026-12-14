@@ -117,8 +117,8 @@ namespace Game.Editor.Setup
 
             Vector2 P(float x, float y) => new Vector2(x * mirror, y);
 
-            Crate(root, prefabs.Crate, side, P(9.3f, 1.0f), ItemType.Tomato, "Domates");
-            Crate(root, prefabs.Crate, side, P(9.3f, -1.6f), ItemType.Potato, "Patates");
+            Crate(root, prefabs.Crate, side, P(9.3f, 1.0f), ItemType.Tomato, "Domates", prefabs.Items);
+            Crate(root, prefabs.Crate, side, P(9.3f, -1.6f), ItemType.Potato, "Patates", prefabs.Items);
             Place(root, prefabs.CuttingBoard, side, P(6.5f, 2.8f));
             Place(root, prefabs.PlateStation, side, P(4.0f, 2.8f));
             Place(root, prefabs.Stove, side, P(6.5f, -4.8f));
@@ -142,7 +142,8 @@ namespace Game.Editor.Setup
             return go;
         }
 
-        private static void Crate(GameObject parent, GameObject prefab, ChefSide side, Vector2 position, ItemType item, string label)
+        private static void Crate(GameObject parent, GameObject prefab, ChefSide side, Vector2 position, ItemType item, string label,
+            ItemSpriteLibrary items)
         {
             GameObject go = Place(parent, prefab, side, position);
             go.name = $"Crate_{item}";
@@ -150,8 +151,18 @@ namespace Game.Editor.Setup
             Text text = go.GetComponentInChildren<Text>();
             text.text = label;
             PrefabUtility.RecordPrefabInstancePropertyModifications(text);
-            AddSprite(Child(go, "Sample", new Vector3(0f, 0.15f, 0f), Vector3.one * 0.45f),
-                AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArt.Folder + "/Circle.png"), ItemColors.Get(item), 1);
+            Sprite art = items != null ? items.Get(item) : null;
+            GameObject sample = Child(go, "Sample", new Vector3(0f, 0.15f, 0f), Vector3.one * 0.45f);
+            if (art != null)
+            {
+                sample.transform.localScale *= ItemSpriteLibrary.FitScale(art);
+                AddSprite(sample, art, Color.white, 1);
+            }
+            else
+            {
+                Debug.LogWarning($"[Setup] No sprite for {item} on crate, using placeholder.");
+                AddSprite(sample, AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArt.Folder + "/Circle.png"), ItemColors.Get(item), 1);
+            }
         }
 
         private static void CreateEventSystem()

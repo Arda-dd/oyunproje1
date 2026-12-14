@@ -17,6 +17,7 @@ namespace Game.Editor.Setup
         public GameObject Counter;
         public GameObject TrashBin;
         public GameObject OilSlick;
+        public ItemSpriteLibrary Items;
     }
 
     /// <summary>Builds (or overwrites) every gameplay prefab under Assets/Prefabs.</summary>
@@ -30,9 +31,12 @@ namespace Game.Editor.Setup
 
         private const string KitchenArtFolder = "Assets/Art/Kitchen";
 
+        private static ItemSpriteLibrary s_items;
+
         public static KitchenPrefabs BuildAll(PlaceholderSprites sprites)
         {
             EnsureFolder(Folder);
+            s_items = ItemArt.EnsureLibrary();
             return new KitchenPrefabs
             {
                 PlayerChef = BuildChef(sprites, "Chef_Player", ChefSide.Player, PlayerColor, "SEN"),
@@ -44,7 +48,8 @@ namespace Game.Editor.Setup
                 DeliveryWindow = BuildStation<DeliveryWindow>(sprites, "Station_Delivery", new Color(0.95f, 0.8f, 0.15f), "Teslim", false, false),
                 Counter = BuildStation<CounterStation>(sprites, "Station_Counter", new Color(0.6f, 0.6f, 0.6f), "Tezgah", true, false),
                 TrashBin = BuildStation<TrashBin>(sprites, "Station_Trash", new Color(0.2f, 0.45f, 0.25f), "Çöp", false, false),
-                OilSlick = BuildOilSlick(sprites)
+                OilSlick = BuildOilSlick(sprites),
+                Items = s_items
             };
         }
 
@@ -65,6 +70,7 @@ namespace Game.Editor.Setup
             GameObject held = Child(root, "HeldItem", new Vector3(0f, 0.45f, 0f), Vector3.one * 0.35f);
             AddSprite(held, sprites.Circle, Color.white, 6);
             var heldView = held.AddComponent<ItemView>();
+            SetRef(heldView, "library", s_items);
 
             WorldLabel(root, tag, new Vector3(0f, 0.85f, 0f), 26, color);
 
@@ -113,7 +119,9 @@ namespace Game.Editor.Setup
             {
                 GameObject item = Child(root, "Item", new Vector3(0f, 0.1f, 0f), Vector3.one * 0.5f);
                 AddSprite(item, sprites.Circle, Color.white, 2);
-                SetRef(station, "itemView", item.AddComponent<ItemView>());
+                var itemView = item.AddComponent<ItemView>();
+                SetRef(itemView, "library", s_items);
+                SetRef(station, "itemView", itemView);
             }
 
             if (withProgressBar)
