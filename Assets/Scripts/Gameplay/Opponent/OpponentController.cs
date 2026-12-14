@@ -120,6 +120,7 @@ namespace Game.Gameplay
             Chef.SetMoveInput(Vector2.zero);
             ChefSide other = Chef.Side == ChefSide.Player ? ChefSide.Opponent : ChefSide.Player;
             _brain.EndRound(_observer.Build(), _round.Scores.Get(Chef.Side), _round.Scores.Get(other));
+            AISession.SaveProgress();
         }
     }
 }
