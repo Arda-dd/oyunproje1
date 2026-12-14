@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 040fdc831b50b2d4887cb303c404ea7a, type: 3}
+  m_Name: ItemSprites
+  m_EditorClassIdentifier: Game.Runtime::Game.Gameplay.ItemSpriteLibrary
+  entries:
+  - item: 1
+    sprite: {fileID: 21300000, guid: 09b679b3472afe34185af2e68674bdda, type: 3}
+  - item: 2
+    sprite: {fileID: 21300000, guid: 7d1f9be2331819c4f926331956a17132, type: 3}
+  - item: 3
+    sprite: {fileID: 21300000, guid: 755a65b9edd039343a52e9b2d2d19c9e, type: 3}
+  - item: 4
+    sprite: {fileID: 21300000, guid: 888b767f92a04f14faac4f8bbf968e6b, type: 3}
+  - item: 5
+    sprite: {fileID: 21300000, guid: d139dd54ae964c84d93c396a83ebe593, type: 3}
+  - item: 6
+    sprite: {fileID: 21300000, guid: 89942d04e0c30fd45bd1f2330d170204, type: 3}
+  - item: 7
+    sprite: {fileID: 21300000, guid: 0561dfedeb0822848879ffe337da89a9, type: 3}
