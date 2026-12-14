@@ -7,7 +7,8 @@ namespace Game.Gameplay
         FlourThrow = 0,
         Freeze = 1,
         OilSpill = 2,
-        StealIngredient = 3
+        StealIngredient = 3,
+        ReverseControls = 4
     }
 
     /// <summary>Result of executing one opponent action (drives the reward).</summary>
@@ -28,10 +29,11 @@ namespace Game.Gameplay
         public float FreezeCooldown = 10f;
         public float OilCooldown = 12f;
         public float StealCooldown = 9f;
-
+        public float ReverseControlsCooldown = 10f;
         public float FlourDuration = 3f;
         public float FreezeDuration = 2f;
         public float OilLifetime = 8f;
+        public float ReverseControlsDuration = 3f;
 
         public float CooldownOf(SabotageType type)
         {
@@ -40,6 +42,7 @@ namespace Game.Gameplay
                 case SabotageType.FlourThrow: return FlourCooldown;
                 case SabotageType.Freeze: return FreezeCooldown;
                 case SabotageType.OilSpill: return OilCooldown;
+                case SabotageType.ReverseControls: return ReverseControlsCooldown;
                 default: return StealCooldown;
             }
         }
@@ -48,7 +51,7 @@ namespace Game.Gameplay
     /// <summary>Pure cooldown bookkeeping for the four sabotages.</summary>
     public sealed class SabotageCooldowns
     {
-        public const int Count = 4;
+        public const int Count = 5;
 
         private readonly float[] _remaining = new float[Count];
         private readonly SabotageSettings _settings;

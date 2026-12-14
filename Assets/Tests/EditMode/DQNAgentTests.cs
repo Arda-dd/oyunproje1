@@ -18,10 +18,10 @@ namespace Game.Tests
         }
 
         [Test]
-        public void DefaultNetwork_HasArchitecture_Input_64_64_6()
+        public void DefaultNetwork_HasArchitecture_Input_64_64_7()
         {
             var agent = new DQNAgent(new DQNConfig { InputSize = 20 }, 1);
-            CollectionAssert.AreEqual(new[] { 20, 64, 64, 6 }, agent.OnlineNetwork.LayerSizes);
+            CollectionAssert.AreEqual(new[] { 20, 64, 64, 7 }, agent.OnlineNetwork.LayerSizes);
             Assert.AreEqual(1.0f, agent.Epsilon);
         }
 

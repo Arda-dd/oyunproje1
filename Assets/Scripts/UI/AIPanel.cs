@@ -129,7 +129,8 @@ namespace Game.UI
                 _sb.Append("\nCD  Un ").Append(cd.Remaining(SabotageType.FlourThrow).ToString("F0"))
                    .Append("  Dondur ").Append(cd.Remaining(SabotageType.Freeze).ToString("F0"))
                    .Append("  Yağ ").Append(cd.Remaining(SabotageType.OilSpill).ToString("F0"))
-                   .Append("  Çal ").Append(cd.Remaining(SabotageType.StealIngredient).ToString("F0"));
+                   .Append("  Çal ").Append(cd.Remaining(SabotageType.StealIngredient).ToString("F0"))
+                   .Append("  Ters ").Append(cd.Remaining(SabotageType.ReverseControls).ToString("F0"));
             }
             infoText.text = _sb.ToString();
         }

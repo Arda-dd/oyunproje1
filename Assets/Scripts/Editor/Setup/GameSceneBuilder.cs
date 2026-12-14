@@ -245,7 +245,7 @@ namespace Game.Editor.Setup
         {
             Image panel = UIFactory.Panel(parent, "AIPanel", new Color(0.05f, 0.05f, 0.08f, 0.82f));
             UIFactory.Anchor(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 40f), new Vector2(440f, 300f));
+                new Vector2(0f, 40f), new Vector2(440f, 360f));
             panel.raycastTarget = false;
 
             Text title = UIFactory.Label(panel.transform, "Title", "<b>AI PANELİ</b>  (Q-değerleri)", 19, TextAnchor.UpperLeft);
@@ -256,7 +256,7 @@ namespace Game.Editor.Setup
             var rowsRect = (RectTransform)rows.transform;
             rowsRect.SetParent(panel.transform, false);
             UIFactory.Anchor(rowsRect, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -36f), new Vector2(-24f, 156f));
+                new Vector2(0f, -36f), new Vector2(-24f, 208f));
 
             Text info = UIFactory.Label(panel.transform, "Info", "", 16, TextAnchor.UpperLeft);
             UIFactory.Anchor(info.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),

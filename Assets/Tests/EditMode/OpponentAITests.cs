@@ -86,7 +86,26 @@ namespace Game.Tests
             cooldowns.Tick(0f);
             Assert.AreEqual(1f, cooldowns.Normalized(SabotageType.FlourThrow));
         }
+        
+        [Test]
+        public void ReverseControls_HasItsOwnCooldown()
+        {
+            var cooldowns = new SabotageCooldowns( new SabotageSettings {ReverseControlsCooldown = 10f});
+            Assert.IsTrue(cooldowns.TryUse(SabotageType.ReverseControls));
+            Assert.IsFalse(cooldowns.TryUse(SabotageType.ReverseControls));
+            Assert.IsTrue(cooldowns.IsReady(SabotageType.Freeze));
+            cooldowns.Tick(10f);
+            Assert.IsTrue(cooldowns.TryUse(SabotageType.ReverseControls));
+        }
+
+        [Test]
+        public void ActionCount_MatchesEnum()
+        {
+            Assert.AreEqual(System.Enum.GetValues(typeof(OpponentAction)).Length, OpponentActions.Count);
+        }
     }
+
+    
 
     public class ObservationBuilderTests
     {
@@ -95,7 +114,7 @@ namespace Game.Tests
         {
             Assert.AreEqual(ObservationBuilder.Size, ObservationBuilder.Names.Length);
             var agent = new DQNAgent(new DQNConfig { InputSize = ObservationBuilder.Size }, 1);
-            Assert.AreEqual(6, agent.GetQValues(ObservationBuilder.Build(new ObservationInputs())).Length);
+            Assert.AreEqual(OpponentActions.Count, agent.GetQValues(ObservationBuilder.Build(new ObservationInputs())).Length);
         }
 
         [Test]

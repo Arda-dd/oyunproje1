@@ -39,6 +39,8 @@ namespace Game.Gameplay
 
         /// <summary>Freeze sabotage: no movement input and no interaction.</summary>
         public bool IsFrozen { get; set; }
+        /// <summary>Reverse controls sabotage: movement input is inverted (left/right, up/down).</summary>
+        public bool ControlsReversed { get; set; }
 
         public event Action<ItemType> HeldItemChanged;
         public event Action<Station> Interacted;
@@ -62,7 +64,8 @@ namespace Game.Gameplay
 
         private void FixedUpdate()
         {
-            Vector2 target = MovementLocked || IsFrozen ? Vector2.zero : _moveInput * moveSpeed;
+            Vector2 input = ControlsReversed ? -_moveInput : _moveInput;
+            Vector2 target = MovementLocked || IsFrozen ? Vector2.zero : input * moveSpeed;
             float maxDelta = acceleration * Mathf.Max(0.01f, TractionMultiplier) * Time.fixedDeltaTime;
             _body.linearVelocity = Vector2.MoveTowards(_body.linearVelocity, target, maxDelta);
         }
