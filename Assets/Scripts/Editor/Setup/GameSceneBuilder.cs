@@ -12,6 +12,14 @@ using static Game.Editor.Setup.EditorSetupUtil;
 
 namespace Game.Editor.Setup
 {
+    /// <summary>The objects other builders need to hook up after the kitchen is built.</summary>
+    internal sealed class KitchenScene
+    {
+        public RoundManager Round;
+        public Chef Player;
+        public OpponentController OpponentController;
+    }
+
     /// <summary>
     /// Builds Assets/Scenes/Game.unity: split kitchen (player left, AI right), walls, stations,
     /// chefs, round manager and HUD.
@@ -31,6 +39,16 @@ namespace Game.Editor.Setup
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
+            KitchenScene kitchen = BuildKitchen(sprites, prefabs);
+            CreateEventSystem();
+            CreateHud(kitchen.Round, kitchen.OpponentController, kitchen.Player.GetComponent<ChefStatus>());
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        /// <summary>Everything except UI; shared with the training scene.</summary>
+        public static KitchenScene BuildKitchen(PlaceholderSprites sprites, KitchenPrefabs prefabs)
+        {
             CreateCamera();
             CreateGlobalLight();
 
@@ -51,10 +69,7 @@ namespace Game.Editor.Setup
             SetRef(sabotage, "oilSlickPrefab", prefabs.OilSlick.GetComponent<OilSlick>());
             SetRef(opponentController, "sabotage", sabotage);
 
-            CreateEventSystem();
-            CreateHud(round, opponentController, playerStatus);
-
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            return new KitchenScene { Round = round, Player = player, OpponentController = opponentController };
         }
 
         private static void CreateCamera()
