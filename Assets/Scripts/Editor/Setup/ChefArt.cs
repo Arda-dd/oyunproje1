@@ -7,7 +7,7 @@ namespace Game.Editor.Setup
 {
     /// <summary>
     /// Builds animation clips and an Animator Controller for a chef from the sprites in
-    /// Assets/Art/Chefs/{Player|Opponent}. Existing assets are updated in place so their GUIDs stay stable.
+    /// Assets/Art/Chefs/{Player|Opponent}. Clips are updated in place; the controller is created only once.
     /// </summary>
     internal static class ChefArt
     {
@@ -110,19 +110,18 @@ namespace Game.Editor.Setup
         private static AnimatorController EnsureController(string path, AnimationClip idle, AnimationClip walk,
             AnimationClip cook, AnimationClip frozen, AnimationClip throwClip)
         {
-            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
-            if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            // Built once; later runs keep it untouched so it does not show up as changed in git.
+            // Delete the .controller file to rebuild it after changing states or transitions.
+            var existing = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+            if (existing != null) return existing;
 
-            foreach (AnimatorControllerParameter p in controller.parameters)
-                controller.RemoveParameter(p);
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(path);
             controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
             controller.AddParameter("IsWorking", AnimatorControllerParameterType.Bool);
             controller.AddParameter("IsFrozen", AnimatorControllerParameterType.Bool);
             controller.AddParameter("Throw", AnimatorControllerParameterType.Trigger);
 
             AnimatorStateMachine sm = controller.layers[0].stateMachine;
-            foreach (ChildAnimatorState child in sm.states) sm.RemoveState(child.state);
-            foreach (AnimatorStateTransition t in sm.anyStateTransitions) sm.RemoveAnyStateTransition(t);
 
             AnimatorState idleState = sm.AddState("Idle");
             AnimatorState walkState = sm.AddState("Walk");
