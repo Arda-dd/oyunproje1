@@ -29,7 +29,7 @@ namespace Game.Gameplay
         public float FreezeCooldown = 10f;
         public float OilCooldown = 12f;
         public float StealCooldown = 9f;
-        public float ReverseControlsCooldown = 10f;
+        public float ReverseControlsCooldown = 18f;
         public float FlourDuration = 3f;
         public float FreezeDuration = 2f;
         public float OilLifetime = 8f;

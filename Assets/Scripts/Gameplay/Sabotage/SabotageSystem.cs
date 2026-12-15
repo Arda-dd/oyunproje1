@@ -50,6 +50,7 @@ namespace Game.Gameplay
         public ActionOutcome TryReverseControls()
         {
             if (!Use(SabotageType.ReverseControls)) return Report(SabotageType.ReverseControls, ActionOutcome.Wasted);
+            if (target.IsFrozen || target.IsReversed) return Report(SabotageType.ReverseControls, ActionOutcome.Wasted);
             target.ApplyReverse(settings.ReverseControlsDuration);
             return Report(SabotageType.ReverseControls, ActionOutcome.Hit);
         }
