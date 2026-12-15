@@ -38,6 +38,21 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 1843201157
+    locked: 0
+  - name: FloorEffects
+    uniqueID: 2718043391
+    locked: 0
+  - name: Stations
+    uniqueID: 3390217745
+    locked: 0
+  - name: Chefs
+    uniqueID: 1276549083
+    locked: 0
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: WorldUI
+    uniqueID: 3961120469
     locked: 0

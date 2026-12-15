@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
 namespace Game.Gameplay
@@ -16,6 +17,8 @@ namespace Game.Gameplay
         [SerializeField] private Chef opponentChef;
         [Tooltip("0 = new random order sequence every round.")]
         [SerializeField] private int fixedOrderSeed;
+        [Tooltip("Scene objects that react to the end of the round (the result panel).")]
+        [SerializeField] private UnityEvent onRoundEnded = new UnityEvent();
 
         private readonly OrderQueue[] _orders = new OrderQueue[2];
         private readonly List<ItemType> _itemBuffer = new List<ItemType>(16);
@@ -31,6 +34,8 @@ namespace Game.Gameplay
         public event Action<ChefSide> FoodBurned;
         /// <summary>Argument is the winner, or null on a draw.</summary>
         public event Action<ChefSide?> RoundEnded;
+        /// <summary>Inspector version of <see cref="RoundEnded"/>, invoked right after it.</summary>
+        public UnityEvent OnRoundEnded => onRoundEnded;
 
         private void Awake()
         {
@@ -98,6 +103,7 @@ namespace Game.Gameplay
             if (playerChef != null) playerChef.MovementLocked = true;
             if (opponentChef != null) opponentChef.MovementLocked = true;
             RoundEnded?.Invoke(Scores.Leader);
+            onRoundEnded.Invoke();
         }
 
         public void RestartRound()
