@@ -19,6 +19,7 @@ namespace Game.Audio
         Oil,
         Steal,
         Slip,
+        LightsOut,
         RoundEnd
     }
 }
