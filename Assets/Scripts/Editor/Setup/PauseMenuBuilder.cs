@@ -14,7 +14,7 @@ namespace Game.Editor.Setup
         {
             Canvas canvas = UIFactory.CreateCanvas("PauseCanvas", 50);
 
-            Image panel = UIFactory.Panel(canvas.transform, "PausePanel", new Color(0f, 0f, 0f, 0.75f));
+            Image panel = UIFactory.Panel(canvas.transform, "PausePanel", new Color(0.04f, 0.04f, 0.06f, 0.95f));
             EditorSetupUtil.Stretch(panel.rectTransform);
 
             Text title = UIFactory.Label(panel.transform, "Title", "<b>DURAKLATILDI</b>", 72, TextAnchor.MiddleCenter);
