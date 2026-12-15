@@ -1,6 +1,7 @@
 using Game.Gameplay;
 using Game.UI;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,6 +13,14 @@ using static Game.Editor.Setup.EditorSetupUtil;
 
 namespace Game.Editor.Setup
 {
+    /// <summary>The objects other builders need to hook up after the kitchen is built.</summary>
+    internal sealed class KitchenScene
+    {
+        public RoundManager Round;
+        public Chef Player;
+        public OpponentController OpponentController;
+    }
+
     /// <summary>
     /// Builds Assets/Scenes/Game.unity: split kitchen (player left, AI right), walls, stations,
     /// chefs, round manager and HUD.
@@ -31,6 +40,17 @@ namespace Game.Editor.Setup
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
+            KitchenScene kitchen = BuildKitchen(sprites, prefabs);
+            CreateEventSystem();
+            CreateHud(kitchen.Round, kitchen.OpponentController, kitchen.Player.GetComponent<ChefStatus>());
+            PauseMenuBuilder.Create();
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        /// <summary>Everything except UI; shared with the training scene.</summary>
+        public static KitchenScene BuildKitchen(PlaceholderSprites sprites, KitchenPrefabs prefabs)
+        {
             CreateCamera();
             CreateGlobalLight();
 
@@ -51,11 +71,7 @@ namespace Game.Editor.Setup
             SetRef(sabotage, "oilSlickPrefab", prefabs.OilSlick.GetComponent<OilSlick>());
             SetRef(opponentController, "sabotage", sabotage);
 
-            CreateEventSystem();
-            CreateHud(round, opponentController, playerStatus);
-
-            PauseMenuBuilder.Create();
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            return new KitchenScene { Round = round, Player = player, OpponentController = opponentController };
         }
 
         private static void CreateCamera()
@@ -105,7 +121,7 @@ namespace Game.Editor.Setup
             int sortingOrder, PlaceholderSprites sprites, bool solid)
         {
             GameObject go = Child(parent, name, center, new Vector3(size.x, size.y, 1f));
-            AddSprite(go, sprites.Square, color, sortingOrder);
+            AddSprite(go, sprites.Square, color, sortingOrder, SortingLayers.Background);
             if (solid) go.AddComponent<BoxCollider2D>(); // unit box, scaled by the transform
         }
 
@@ -157,12 +173,12 @@ namespace Game.Editor.Setup
             if (art != null)
             {
                 sample.transform.localScale *= ItemSpriteLibrary.FitScale(art);
-                AddSprite(sample, art, Color.white, 1);
+                AddSprite(sample, art, Color.white, 1, SortingLayers.Stations);
             }
             else
             {
                 Debug.LogWarning($"[Setup] No sprite for {item} on crate, using placeholder.");
-                AddSprite(sample, AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArt.Folder + "/Circle.png"), ItemColors.Get(item), 1);
+                AddSprite(sample, AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArt.Folder + "/Circle.png"), ItemColors.Get(item), 1, SortingLayers.Stations);
             }
         }
 
@@ -228,6 +244,8 @@ namespace Game.Editor.Setup
                 new Vector2(0f, 45f), new Vector2(320f, 80f));
 
             var hud = root.AddComponent<GameHUD>();
+            // Same as linking the panel to the event by hand in the Inspector.
+            UnityEventTools.AddBoolPersistentListener(round.OnRoundEnded, overlay.gameObject.SetActive, true);
             SetRef(hud, "round", round);
             SetRef(hud, "opponent", opponent);
             SetRef(hud, "timerText", timer);

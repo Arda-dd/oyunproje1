@@ -71,17 +71,17 @@ namespace Game.Editor.Setup
             float heldY = 0.45f, labelY = 0.85f;
             if (art != null)
             {
-                bodyRenderer = AddSprite(Child(root, ChefArt.BodyPath, new Vector3(0f, 0.2f, 0f), Vector3.one), art.IdleSprite, Color.white, 5);
+                bodyRenderer = AddSprite(Child(root, ChefArt.BodyPath, new Vector3(0f, 0.2f, 0f), Vector3.one), art.IdleSprite, Color.white, 0, SortingLayers.Chefs);
                 heldY = 0.95f;
                 labelY = 1.35f;
             }
             else
             {
-                bodyRenderer = AddSprite(Child(root, ChefArt.BodyPath, Vector3.zero, Vector3.one * 0.7f), sprites.Circle, color, 5);
+                bodyRenderer = AddSprite(Child(root, ChefArt.BodyPath, Vector3.zero, Vector3.one * 0.7f), sprites.Circle, color, 0, SortingLayers.Chefs);
             }
 
             GameObject held = Child(root, "HeldItem", new Vector3(0f, heldY, 0f), Vector3.one * 0.35f);
-            AddSprite(held, sprites.Circle, Color.white, 6);
+            AddSprite(held, sprites.Circle, Color.white, 1, SortingLayers.Chefs);
             var heldView = held.AddComponent<ItemView>();
             SetRef(heldView, "library", s_items);
 
@@ -92,7 +92,7 @@ namespace Game.Editor.Setup
             SetRef(chef, "heldItemView", heldView);
 
             GameObject frozenFx = Child(root, "FrozenFx", Vector3.zero, Vector3.one * 0.95f);
-            AddSprite(frozenFx, sprites.Circle, new Color(0.6f, 0.88f, 1f, 0.7f), 7);
+            AddSprite(frozenFx, sprites.Circle, new Color(0.6f, 0.88f, 1f, 0.7f), 2, SortingLayers.Chefs);
             frozenFx.SetActive(false);
             var status = root.AddComponent<ChefStatus>();
             SetRef(status, "frozenVisual", frozenFx);
@@ -117,9 +117,9 @@ namespace Game.Editor.Setup
             root.transform.localScale = Vector3.one * 1.3f;
             Sprite puddle = ItemArt.LoadAsSprite(OilPuddlePath);
             if (puddle != null)
-                AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * FitScale(puddle, 1f)), puddle, Color.white, -1);
+                AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * FitScale(puddle, 1f)), puddle, Color.white, 0, SortingLayers.FloorEffects);
             else
-                AddSprite(root, sprites.Circle, new Color(0.32f, 0.26f, 0.05f, 0.85f), -1);
+                AddSprite(root, sprites.Circle, new Color(0.32f, 0.26f, 0.05f, 0.85f), 0, SortingLayers.FloorEffects);
             var trigger = root.AddComponent<CircleCollider2D>();
             trigger.isTrigger = true;
             trigger.radius = 0.5f;
@@ -132,9 +132,9 @@ namespace Game.Editor.Setup
         {
             var root = new GameObject(name);
             if (art != null)
-                AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * FitScale(art, StationSize)), art, Color.white, 0);
+                AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * FitScale(art, StationSize)), art, Color.white, 0, SortingLayers.Stations);
             else
-                AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * StationSize), sprites.Square, color, 0);
+                AddSprite(Child(root, "Body", Vector3.zero, Vector3.one * StationSize), sprites.Square, color, 0, SortingLayers.Stations);
             var collider = root.AddComponent<BoxCollider2D>();
             collider.size = Vector2.one * StationSize;
 
@@ -143,7 +143,7 @@ namespace Game.Editor.Setup
             if (withItemView)
             {
                 GameObject item = Child(root, "Item", new Vector3(0f, 0.1f, 0f), Vector3.one * 0.5f);
-                AddSprite(item, sprites.Circle, Color.white, 2);
+                AddSprite(item, sprites.Circle, Color.white, 2, SortingLayers.Stations);
                 var itemView = item.AddComponent<ItemView>();
                 SetRef(itemView, "library", s_items);
                 SetRef(station, "itemView", itemView);
@@ -153,9 +153,9 @@ namespace Game.Editor.Setup
             {
                 GameObject bar = Child(root, "ProgressBar", new Vector3(0f, 0.8f, 0f), Vector3.one);
                 SpriteRenderer background = AddSprite(Child(bar, "Background", Vector3.zero, new Vector3(1f, 0.15f, 1f)),
-                    sprites.Square, new Color(0.1f, 0.1f, 0.1f, 0.85f), 3);
+                    sprites.Square, new Color(0.1f, 0.1f, 0.1f, 0.85f), 3, SortingLayers.Stations);
                 SpriteRenderer fill = AddSprite(Child(bar, "Fill", Vector3.zero, new Vector3(1f, 0.11f, 1f)),
-                    sprites.Square, Color.green, 4);
+                    sprites.Square, Color.green, 4, SortingLayers.Stations);
                 var view = bar.AddComponent<ProgressBarView>();
                 SetRef(view, "background", background);
                 SetRef(view, "fill", fill);

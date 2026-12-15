@@ -24,7 +24,9 @@ namespace Game.Editor.Setup
 
             EditorSetupUtil.EnsureFolder("Assets/Scenes");
             GameSceneBuilder.Build(sprites, prefabs);
-             MainMenuBuilder.Build();
+            // Editor-only scene: left out of the Build Settings on purpose.
+            TrainingSceneBuilder.Build(sprites, prefabs);
+            MainMenuBuilder.Build();
 
             EditorBuildSettings.scenes = new[]
             {
