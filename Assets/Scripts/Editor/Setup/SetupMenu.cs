@@ -24,14 +24,16 @@ namespace Game.Editor.Setup
 
             EditorSetupUtil.EnsureFolder("Assets/Scenes");
             GameSceneBuilder.Build(sprites, prefabs);
+             MainMenuBuilder.Build();
 
             EditorBuildSettings.scenes = new[]
             {
+                new EditorBuildSettingsScene(MainMenuBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(GameSceneBuilder.ScenePath, true)
             };
 
             AssetDatabase.SaveAssets();
-            EditorSceneManager.OpenScene(GameSceneBuilder.ScenePath);
+            EditorSceneManager.OpenScene(MainMenuBuilder.ScenePath);
             Debug.Log("[Setup] Game scene, prefabs and Build Settings generated.");
         }
     }
