@@ -70,7 +70,7 @@ namespace Game.Editor.Setup
         }
         private static StatsPanel CreateStatsPanel(Transform parent)
         {
-            Image panel = UIFactory.Panel(parent, "StatsPanel", new Color(0.08f, 0.07f, 0.1f, 0.97f));
+            Image panel = UIFactory.Panel(parent, "StatsPanel", new Color(0.08f, 0.07f, 0.1f, 1f));
             EditorSetupUtil.Stretch(panel.rectTransform);
 
             Text title = UIFactory.Label(panel.transform, "Title", "<b>YAPAY ZEKA İSTATİSTİKLERİ</b>", 56, TextAnchor.MiddleCenter);
