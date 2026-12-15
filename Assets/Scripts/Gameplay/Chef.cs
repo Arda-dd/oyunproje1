@@ -41,6 +41,8 @@ namespace Game.Gameplay
         public bool IsFrozen { get; set; }
         /// <summary>Reverse controls sabotage: movement input is inverted (left/right, up/down).</summary>
         public bool ControlsReversed { get; set; }
+        /// <summary>Lights-out sabotage slows the chef down (1 = normal speed).</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
 
         public event Action<ItemType> HeldItemChanged;
         public event Action<Station> Interacted;
@@ -65,7 +67,7 @@ namespace Game.Gameplay
         private void FixedUpdate()
         {
             Vector2 input = ControlsReversed ? -_moveInput : _moveInput;
-            Vector2 target = MovementLocked || IsFrozen ? Vector2.zero : input * moveSpeed;
+            Vector2 target = MovementLocked || IsFrozen ? Vector2.zero : input * moveSpeed * SpeedMultiplier;
             float maxDelta = acceleration * Mathf.Max(0.01f, TractionMultiplier) * Time.fixedDeltaTime;
             _body.linearVelocity = Vector2.MoveTowards(_body.linearVelocity, target, maxDelta);
         }

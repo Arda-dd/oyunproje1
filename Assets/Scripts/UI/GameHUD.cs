@@ -70,6 +70,7 @@ namespace Game.UI
                 _sb.Clear();
                 if (playerStatus.IsFrozen) _sb.Append("DONDUN! ").Append(playerStatus.FrozenRemaining.ToString("F1")).Append(" sn  ");
                 if(playerStatus.IsReversed) _sb.Append("KONTROLLER TERS! ").Append(playerStatus.ReverseControlsRemaining.ToString("F1")).Append(" sn  ");
+                if (playerStatus.IsInDark) _sb.Append("IŞIKLAR KAPALI! ").Append(playerStatus.DarkRemaining.ToString("F1")).Append(" sn  ");
                 if (playerStatus.IsOnOil) _sb.Append("KAYIYORSUN!");
                 statusText.text = _sb.ToString();
             }

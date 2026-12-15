@@ -12,11 +12,12 @@ namespace Game.AI
         OilSpill = 3,
         StealIngredient = 4,
         Idle = 5,
-        ReverseControls = 6
+        ReverseControls = 6,
+        LightsOut = 7
     }
 
     public static class OpponentActions
     {
-        public const int Count = 7;
+        public const int Count = 8;
     }
 }

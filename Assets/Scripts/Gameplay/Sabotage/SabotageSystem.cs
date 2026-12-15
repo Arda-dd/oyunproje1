@@ -5,7 +5,7 @@ using Random = UnityEngine.Random;
 namespace Game.Gameplay
 {
     /// <summary>
-    /// Executes the four sabotages against the player and keeps their cooldowns.
+    /// Executes the sabotages against the player and keeps their cooldowns.
     /// An action used while on cooldown is wasted (the AI gets a small penalty) — never masked.
     /// </summary>
     public sealed class SabotageSystem : MonoBehaviour
@@ -53,6 +53,20 @@ namespace Game.Gameplay
             if (target.IsFrozen || target.IsReversed) return Report(SabotageType.ReverseControls, ActionOutcome.Wasted);
             target.ApplyReverse(settings.ReverseControlsDuration);
             return Report(SabotageType.ReverseControls, ActionOutcome.Hit);
+        }
+
+        /// <summary>
+        /// Turns the lights off on the player's side. Wasted on cooldown or if it is already dark;
+        /// otherwise Hit while the player walks and Neutral while they stand (see SabotageRules).
+        /// </summary>
+        public ActionOutcome TryLightsOut()
+        {
+            if (target == null || target.IsInDark || !Use(SabotageType.LightsOut))
+                return Report(SabotageType.LightsOut, ActionOutcome.Wasted);
+
+            float playerSpeed = target.Chef.Velocity.magnitude;
+            target.ApplyDarkness(settings.LightsOutDuration);
+            return Report(SabotageType.LightsOut, SabotageRules.LightsOutOutcome(playerSpeed));
         }
 
         /// <summary>Placing oil is neutral; the hit reward comes when the player steps on it.</summary>

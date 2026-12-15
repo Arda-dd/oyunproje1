@@ -60,7 +60,9 @@ namespace Game.Gameplay
                 PlayerRecipeIsSoup = playerRecipe == RecipeBook.Soup,
                 OwnHoldingItem = _self.IsHoldingSomething,
                 ReverseControlsCooldown = cooldowns?.Normalized(SabotageType.ReverseControls) ?? 1f,
-                PlayerReversed = playerStatus != null && playerStatus.IsReversed
+                PlayerReversed = playerStatus != null && playerStatus.IsReversed,
+                LightsOutCooldown = cooldowns?.Normalized(SabotageType.LightsOut) ?? 1f,
+                PlayerInDark = playerStatus != null && playerStatus.IsInDark
             };
         }
 

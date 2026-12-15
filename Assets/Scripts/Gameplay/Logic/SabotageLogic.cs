@@ -8,7 +8,8 @@ namespace Game.Gameplay
         Freeze = 1,
         OilSpill = 2,
         StealIngredient = 3,
-        ReverseControls = 4
+        ReverseControls = 4,
+        LightsOut = 5
     }
 
     /// <summary>Result of executing one opponent action (drives the reward).</summary>
@@ -30,10 +31,12 @@ namespace Game.Gameplay
         public float OilCooldown = 12f;
         public float StealCooldown = 9f;
         public float ReverseControlsCooldown = 18f;
+        public float LightsOutCooldown = 15f;
         public float FlourDuration = 3f;
         public float FreezeDuration = 2f;
         public float OilLifetime = 8f;
         public float ReverseControlsDuration = 3f;
+        public float LightsOutDuration = 4f;
 
         public float CooldownOf(SabotageType type)
         {
@@ -43,15 +46,16 @@ namespace Game.Gameplay
                 case SabotageType.Freeze: return FreezeCooldown;
                 case SabotageType.OilSpill: return OilCooldown;
                 case SabotageType.ReverseControls: return ReverseControlsCooldown;
+                case SabotageType.LightsOut: return LightsOutCooldown;
                 default: return StealCooldown;
             }
         }
     }
 
-    /// <summary>Pure cooldown bookkeeping for the four sabotages.</summary>
+    /// <summary>Pure cooldown bookkeeping for every sabotage.</summary>
     public sealed class SabotageCooldowns
     {
-        public const int Count = 5;
+        public const int Count = 6;
 
         private readonly float[] _remaining = new float[Count];
         private readonly SabotageSettings _settings;
@@ -85,5 +89,19 @@ namespace Game.Gameplay
             for (int i = 0; i < Count; i++)
                 _remaining[i] = Math.Max(0f, _remaining[i] - deltaTime);
         }
+    }
+
+    /// <summary>Reward rules for sabotages whose effect depends on what the player is doing.</summary>
+    public static class SabotageRules
+    {
+        /// <summary>Speed (units/s) above which the player counts as walking.</summary>
+        public const float MovingSpeedThreshold = 0.2f;
+
+        /// <summary>
+        /// Darkness only slows a walking player, so it is a Hit only then; while the player stands
+        /// (chopping, waiting at the stove) it still lands but has no effect yet, so it is Neutral.
+        /// </summary>
+        public static ActionOutcome LightsOutOutcome(float playerSpeed) =>
+            playerSpeed > MovingSpeedThreshold ? ActionOutcome.Hit : ActionOutcome.Neutral;
     }
 }

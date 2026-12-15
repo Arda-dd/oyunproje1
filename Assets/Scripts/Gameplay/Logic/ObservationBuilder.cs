@@ -30,12 +30,14 @@ namespace Game.Gameplay
         public bool OwnHoldingItem;
         public float ReverseControlsCooldown;
         public bool PlayerReversed;
+        public float LightsOutCooldown;
+        public bool PlayerInDark;
     }
 
     /// <summary>Turns <see cref="ObservationInputs"/> into the network input (every value in [-1, 1]).</summary>
     public static class ObservationBuilder
     {
-        public const int Size = 25;
+        public const int Size = 27;
 
         public const float ScoreScale = 100f;
         public const float ScoreDiffScale = 50f;
@@ -49,7 +51,8 @@ namespace Game.Gameplay
             "player_frozen", "player_floured", "player_holding", "player_holding_ingredient", "steal_target",
             "own_pot_burn_time", "own_pot_ready",
             "player_near_delivery", "player_on_oil", "oil_active",
-            "own_recipe_soup", "player_recipe_soup", "own_holding", "cd_reverse", "player_reversed"
+            "own_recipe_soup", "player_recipe_soup", "own_holding", "cd_reverse", "player_reversed",
+            "cd_lights", "player_dark"
         };
 
         public static float[] Build(in ObservationInputs o)
@@ -92,6 +95,8 @@ namespace Game.Gameplay
             destination[i++] = Flag(o.OwnHoldingItem);
             destination[i++] = Clamp01(o.ReverseControlsCooldown);
             destination[i++] = Flag(o.PlayerReversed);
+            destination[i++] = Clamp01(o.LightsOutCooldown);
+            destination[i++] = Flag(o.PlayerInDark);
         }
 
         private static float Flag(bool value) => value ? 1f : 0f;
