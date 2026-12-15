@@ -26,14 +26,16 @@ namespace Game.Editor.Setup
             GameSceneBuilder.Build(sprites, prefabs);
             // Editor-only scene: left out of the Build Settings on purpose.
             TrainingSceneBuilder.Build(sprites, prefabs);
+            MainMenuBuilder.Build();
 
             EditorBuildSettings.scenes = new[]
             {
+                new EditorBuildSettingsScene(MainMenuBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(GameSceneBuilder.ScenePath, true)
             };
 
             AssetDatabase.SaveAssets();
-            EditorSceneManager.OpenScene(GameSceneBuilder.ScenePath);
+            EditorSceneManager.OpenScene(MainMenuBuilder.ScenePath);
             Debug.Log("[Setup] Game scene, prefabs and Build Settings generated.");
         }
     }

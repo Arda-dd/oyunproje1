@@ -43,6 +43,7 @@ namespace Game.Editor.Setup
             KitchenScene kitchen = BuildKitchen(sprites, prefabs);
             CreateEventSystem();
             CreateHud(kitchen.Round, kitchen.OpponentController, kitchen.Player.GetComponent<ChefStatus>());
+            PauseMenuBuilder.Create();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
