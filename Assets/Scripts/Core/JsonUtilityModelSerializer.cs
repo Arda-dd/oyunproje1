@@ -48,7 +48,7 @@ namespace Game.Core
         {
             return new AIModelStore(
                 new ModelPaths(Application.persistentDataPath),
-                new SystemFileStore(),
+                new PersistentFileStore(),
                 new JsonUtilityModelSerializer(),
                 new ResourcesPretrainedModelSource(),
                 config,
