@@ -47,7 +47,7 @@ namespace Game.Editor.Setup
             var menu = canvas.gameObject.AddComponent<MainMenu>();
             EditorSetupUtil.SetRef(menu, "untrainedButton", untrained);
             EditorSetupUtil.SetRef(menu, "pretrainedButton", pretrained);
-            EditorSetupUtil.SetRef(menu, "reseyButton", reset);
+            EditorSetupUtil.SetRef(menu, "resetButton", reset);
             EditorSetupUtil.SetRef(menu, "infoText", info);
 
             EditorSceneManager.SaveScene(scene,ScenePath);

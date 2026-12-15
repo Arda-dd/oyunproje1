@@ -54,6 +54,7 @@ namespace Game.Editor.Setup
             CreateEventSystem();
             CreateHud(round, opponentController, playerStatus);
 
+            PauseMenuBuilder.Create();
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
