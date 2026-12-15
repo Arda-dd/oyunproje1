@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Game.Audio;
 
 namespace Game.UI
 {
@@ -18,7 +19,8 @@ namespace Game.UI
         [SerializeField] private Button resumeButton;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button mainMenuButton;
-        [SerializeField] private Slider volumeSlider;
+        [SerializeField] private Slider musicSlider;
+        [SerializeField] private Slider sfxSlider;
 
         private InputAction _pauseAction;
 
@@ -35,7 +37,7 @@ namespace Game.UI
 
         private void OnDestroy()
         {
-            _pauseAction.Dispose();
+            _pauseAction?.Dispose();
             Time.timeScale = 1f;
         }
 
@@ -44,8 +46,14 @@ namespace Game.UI
             resumeButton.onClick.AddListener(Resume);
             restartButton.onClick.AddListener(Restart);
             mainMenuButton.onClick.AddListener(GoToMainMenu);
-            volumeSlider.value = AudioListener.volume;
-            volumeSlider.onValueChanged.AddListener(value => AudioListener.volume = value);
+            AudioManager audio = AudioManager.Instance;
+            if (audio != null)
+            {
+                musicSlider.value = audio.MusicVolume;
+                sfxSlider.value = audio.SfxVolume;
+                musicSlider.onValueChanged.AddListener(audio.SetMusicVolume);
+                sfxSlider.onValueChanged.AddListener(audio.SetSfxVolume);
+            }
             panel.SetActive(false);
         }
 

@@ -29,21 +29,26 @@ namespace Game.Editor.Setup
             Button mainMenu = UIFactory.Button(panel.transform, "MainMenuButton", "Ana Menü");
             Place((RectTransform)mainMenu.transform, -80f, new Vector2(500f, 80f));
 
-            Text volumeLabel = UIFactory.Label(panel.transform, "VolumeLabel", "Ses", 32, TextAnchor.MiddleCenter);
-            Place(volumeLabel.rectTransform, -180f, new Vector2(500f, 50f));
+            Text musicLabel = UIFactory.Label(panel.transform, "MusicLabel", "Müzik", 28, TextAnchor.MiddleCenter);
+            Place(musicLabel.rectTransform, -170f, new Vector2(500f, 40f));
+            Slider music = CreateSlider(panel.transform, "MusicSlider");
+            Place((RectTransform)music.transform, -210f, new Vector2(500f, 30f));
 
-            Slider volume = CreateSlider(panel.transform);
-            Place((RectTransform)volume.transform, -235f, new Vector2(500f, 40f));
+            Text sfxLabel = UIFactory.Label(panel.transform, "SfxLabel", "Efektler", 28, TextAnchor.MiddleCenter);
+            Place(sfxLabel.rectTransform, -255f, new Vector2(500f, 40f));
+            Slider sfx = CreateSlider(panel.transform, "SfxSlider");
+            Place((RectTransform)sfx.transform, -295f, new Vector2(500f, 30f));
 
             var menu = canvas.gameObject.AddComponent<PauseMenu>();
             EditorSetupUtil.SetRef(menu, "panel", panel.gameObject);
             EditorSetupUtil.SetRef(menu, "resumeButton", resume);
             EditorSetupUtil.SetRef(menu, "restartButton", restart);
             EditorSetupUtil.SetRef(menu, "mainMenuButton", mainMenu);
-            EditorSetupUtil.SetRef(menu, "volumeSlider", volume);
+            EditorSetupUtil.SetRef(menu, "musicSlider", music);
+            EditorSetupUtil.SetRef(menu, "sfxSlider", sfx);        
         }
 
-        private static Slider CreateSlider(Transform parent)
+        private static Slider CreateSlider(Transform parent, string name)
         {
             var resources = new DefaultControls.Resources
             {
@@ -52,7 +57,7 @@ namespace Game.Editor.Setup
                 knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd")
             };
             GameObject go = DefaultControls.CreateSlider(resources);
-            go.name = "VolumeSlider";
+            go.name = name;
             go.transform.SetParent(parent, false);
             return go.GetComponent<Slider>();
         }
