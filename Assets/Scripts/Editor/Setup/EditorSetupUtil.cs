@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Game.Gameplay;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -58,11 +59,13 @@ namespace Game.Editor.Setup
             return go;
         }
 
-        public static SpriteRenderer AddSprite(GameObject go, Sprite sprite, Color color, int sortingOrder)
+        public static SpriteRenderer AddSprite(GameObject go, Sprite sprite, Color color, int sortingOrder,
+            string sortingLayer = "Default")
         {
             var renderer = go.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.color = color;
+            renderer.sortingLayerName = sortingLayer;
             renderer.sortingOrder = sortingOrder;
             return renderer;
         }
@@ -77,7 +80,7 @@ namespace Game.Editor.Setup
             go.transform.SetParent(parent.transform, false);
             var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
-            canvas.sortingOrder = 20;
+            canvas.sortingLayerName = SortingLayers.WorldUI;
             var rect = (RectTransform)go.transform;
             rect.sizeDelta = new Vector2(300, 60);
             rect.localPosition = localPosition;

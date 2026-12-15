@@ -105,7 +105,6 @@ namespace Game.UI
         private void OnRoundEnded(ChefSide? winner)
         {
             if (roundEndPanel == null) return;
-            roundEndPanel.SetActive(true);
             string result = winner == null ? "BERABERE!" : winner == ChefSide.Player ? "KAZANDIN!" : "RAKİP KAZANDI!";
             roundEndText.text =
                 $"{result}\n\nSen: {round.Scores.Get(ChefSide.Player)}   Rakip: {round.Scores.Get(ChefSide.Opponent)}";

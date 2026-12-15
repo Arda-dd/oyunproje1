@@ -1,6 +1,7 @@
 using Game.Gameplay;
 using Game.UI;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -119,7 +120,7 @@ namespace Game.Editor.Setup
             int sortingOrder, PlaceholderSprites sprites, bool solid)
         {
             GameObject go = Child(parent, name, center, new Vector3(size.x, size.y, 1f));
-            AddSprite(go, sprites.Square, color, sortingOrder);
+            AddSprite(go, sprites.Square, color, sortingOrder, SortingLayers.Background);
             if (solid) go.AddComponent<BoxCollider2D>(); // unit box, scaled by the transform
         }
 
@@ -171,12 +172,12 @@ namespace Game.Editor.Setup
             if (art != null)
             {
                 sample.transform.localScale *= ItemSpriteLibrary.FitScale(art);
-                AddSprite(sample, art, Color.white, 1);
+                AddSprite(sample, art, Color.white, 1, SortingLayers.Stations);
             }
             else
             {
                 Debug.LogWarning($"[Setup] No sprite for {item} on crate, using placeholder.");
-                AddSprite(sample, AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArt.Folder + "/Circle.png"), ItemColors.Get(item), 1);
+                AddSprite(sample, AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderArt.Folder + "/Circle.png"), ItemColors.Get(item), 1, SortingLayers.Stations);
             }
         }
 
@@ -242,6 +243,8 @@ namespace Game.Editor.Setup
                 new Vector2(0f, 45f), new Vector2(320f, 80f));
 
             var hud = root.AddComponent<GameHUD>();
+            // Same as linking the panel to the event by hand in the Inspector.
+            UnityEventTools.AddBoolPersistentListener(round.OnRoundEnded, overlay.gameObject.SetActive, true);
             SetRef(hud, "round", round);
             SetRef(hud, "opponent", opponent);
             SetRef(hud, "timerText", timer);
