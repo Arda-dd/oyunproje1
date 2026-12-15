@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using Game.AI.Persistence;
 using Game.Core;
 using UnityEngine;
@@ -16,12 +15,15 @@ namespace Game.UI
         [SerializeField] private Button pretrainedButton;
         [SerializeField] private Button resetButton;
         [SerializeField] private Text infoText;
+        [SerializeField] private Button statsButton;
+        [SerializeField] private StatsPanel statsPanel;
 
-        private async Task Start()
+        private void Start()
         {
             untrainedButton.onClick.AddListener(() => StartGame(AIMode.Untrained));
             pretrainedButton.onClick.AddListener(() => StartGame(AIMode.Pretrained));
             resetButton.onClick.AddListener(ResetUntrained);
+            statsButton.onClick.AddListener(() => statsPanel.Show(AIMode.Untrained));
             RefreshInfo();
         }
 
