@@ -48,6 +48,9 @@ namespace Game.Editor.Setup
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
+        /// <summary>Walking speed of the AI chef (the player walks at 4.5). Lower = easier game.</summary>
+        private const float OpponentMoveSpeed = 3f;
+
         /// <summary>Everything except UI; shared with the training scene.</summary>
         public static KitchenScene BuildKitchen(PlaceholderSprites sprites, KitchenPrefabs prefabs)
         {
@@ -58,6 +61,7 @@ namespace Game.Editor.Setup
             CreateFloorAndWalls(kitchen, sprites);
             Chef player = BuildSide(kitchen, prefabs, ChefSide.Player);
             Chef opponent = BuildSide(kitchen, prefabs, ChefSide.Opponent);
+            SetFloat(opponent, "moveSpeed", OpponentMoveSpeed);
 
             var round = new GameObject("RoundManager").AddComponent<RoundManager>();
             SetRef(round, "playerChef", player);
