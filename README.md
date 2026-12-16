@@ -23,23 +23,23 @@ Daha da önemlisi... **Cesaretin var mı?**
 
 - Ana Oyun Ekranı
 
-<img width="1273" height="713" alt="Ekran görüntüsü 2026-12-16 201046" src="https://github.com/user-attachments/assets/32af752e-b151-41c0-89d1-d5fcdb15840c" />
+<img width="1273" height="713" alt="anaekran" src="https://github.com/user-attachments/assets/80fa12a3-34a3-4435-ad41-aa04ec69cf7a" />
 
 - Rakip Un Attığı Andaki Ekran
 
-<img width="1265" height="704" alt="Ekran görüntüsü 2026-12-16 201101" src="https://github.com/user-attachments/assets/8db1163e-b60b-4097-9275-b10149abab59" />
+<img width="1265" height="704" alt="unatma" src="https://github.com/user-attachments/assets/91a52d9d-df66-4aa0-8802-be9561b89f2f" />
 
 - Sabotajlar
 
-<img width="477" height="438" alt="Ekran görüntüsü 2026-12-16 201148" src="https://github.com/user-attachments/assets/11625f16-693c-4062-bfc9-93302d1f1b7d" />
+<img width="477" height="438" alt="sabotaj" src="https://github.com/user-attachments/assets/301cd071-0fb7-44fb-ad97-7d01d0001fea" />
 
 - Rakip
 
-<img width="177" height="158" alt="Ekran görüntüsü 2026-12-16 201115" src="https://github.com/user-attachments/assets/db47045b-43eb-4892-ab6c-23bb91b04697" />
+<img width="177" height="158" alt="rakip" src="https://github.com/user-attachments/assets/90376b04-8876-4a38-a2b5-a9ff95536a02" />
 
 - Oyuncu
 
-<img width="212" height="203" alt="Ekran görüntüsü 2026-12-16 201109" src="https://github.com/user-attachments/assets/86cea9e5-c46e-4ec7-aebc-ca2a16f8e3aa" />
+<img width="212" height="203" alt="oyuncu" src="https://github.com/user-attachments/assets/9a23add8-0a14-484d-a19f-4af1f0092142" />
 
 
 ## Nasıl Oynanır?
