@@ -102,6 +102,7 @@ namespace Game.Audio
                 case SabotageType.OilSpill: _audio.Play(SoundId.Oil); break;
                 case SabotageType.StealIngredient: _audio.Play(SoundId.Steal); break;
                 case SabotageType.LightsOut: _audio.Play(SoundId.LightsOut); break;
+                case SabotageType.ReverseControls: _audio.Play(SoundId.ReverseControls); break;
             }
         }
     }
