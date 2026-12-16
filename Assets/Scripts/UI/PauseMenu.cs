@@ -29,6 +29,8 @@ namespace Game.UI
         private void Awake()
         {
             _pauseAction = new InputAction("Pause", InputActionType.Button, "<Keyboard>/escape");
+            // In the browser Esc also leaves full screen, so P pauses too.
+            _pauseAction.AddBinding("<Keyboard>/p");
             _pauseAction.AddBinding("<Gamepad>/start");
         }
 

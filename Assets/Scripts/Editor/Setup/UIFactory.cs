@@ -1,3 +1,4 @@
+using Game.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -53,6 +54,15 @@ namespace Game.Editor.Setup
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.verticalOverflow = VerticalWrapMode.Overflow;
             return label;
+        }
+
+        /// <summary>Full screen toggle in the top right corner.</summary>
+        public static void FullscreenToggle(Transform parent)
+        {
+            Button button = Button(parent, "FullscreenButton", FullscreenButton.Caption(false));
+            Anchor((RectTransform)button.transform, Vector2.one, Vector2.one, Vector2.one, new Vector2(-30f, -30f), new Vector2(280f, 70f));
+            var toggle = button.gameObject.AddComponent<FullscreenButton>();
+            EditorSetupUtil.SetRef(toggle, "label", button.GetComponentInChildren<Text>());
         }
 
         public static Button Button(Transform parent, string name, string caption)
