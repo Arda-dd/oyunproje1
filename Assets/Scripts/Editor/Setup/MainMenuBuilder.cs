@@ -25,7 +25,7 @@ namespace Game.Editor.Setup
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             Canvas canvas = UIFactory.CreateCanvas("MainMenuCanvas");
             
-            Text title = UIFactory.Label(canvas.transform, "Title", "<b>YEMEK YARIŞMASI</b>", 96, TextAnchor.MiddleCenter);
+            Text title = UIFactory.Label(canvas.transform, "Title", "<b>ArtiChef</b>", 96, TextAnchor.MiddleCenter);
             Place(title.rectTransform, 300f, new Vector2(1400f, 140f));
             
             Text subtitle = UIFactory.Label(canvas.transform, "Subtitle", "Yapay zekalı rakip aşçıya karşı", 36, TextAnchor.MiddleCenter);
