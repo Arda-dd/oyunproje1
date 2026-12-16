@@ -214,7 +214,7 @@ namespace Game.Editor.Setup
             UIFactory.Anchor(opponentInfo.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
                 new Vector2(-30f, -14f), new Vector2(770f, 185f));
 
-            Text hint = UIFactory.Label(root.transform, "ControlsHint", "WASD: Hareket   E: Etkileşim   P / Esc: Duraklat", 20, TextAnchor.LowerCenter);
+            Text hint = UIFactory.Label(root.transform, "ControlsHint", "WASD: Hareket   E: Etkileşim   P / Esc: Duraklat   I: AI Paneli", 20, TextAnchor.LowerCenter);
             hint.color = new Color(1f, 1f, 1f, 0.7f);
             UIFactory.Anchor(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 6f), new Vector2(600f, 30f));
@@ -289,6 +289,7 @@ namespace Game.Editor.Setup
             SetRef(aiPanel, "opponent", opponent);
             SetRef(aiPanel, "rowsRoot", rowsRect);
             SetRef(aiPanel, "infoText", info);
+            SetRef(parent.gameObject.AddComponent<AIPanelToggle>(), "panel", panel.gameObject);
             return aiPanel;
         }
     }
