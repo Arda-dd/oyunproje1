@@ -19,8 +19,8 @@ namespace Game.Editor.WebBuild
     public static class WebGLBuilder
     {
         private const string OutputFolder = "Builds/WebGL";
-        private const string ZipPath = "Builds/two-chefs-webgl.zip";
-        private const string GameTitle = "İki Aşçı";
+        private const string ZipPath = "Builds/artichef-webgl.zip";
+        private const string GameTitle = "ArtiChef";
         private const int Width = 1280;
         private const int Height = 720;
 
