@@ -20,6 +20,7 @@ namespace Game.Audio
         Steal,
         Slip,
         LightsOut,
+        ReverseControls,
         RoundEnd
     }
 }
