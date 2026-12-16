@@ -3,7 +3,7 @@ Unity 6 ile geliştirildi.
 
 [itch.io](https://arda-dd.itch.io/artichef)
 
-[YouTube](...)
+[YouTube](https://www.youtube.com/watch?v=I3C_Yws_Y28)
 
 ## Hikaye
 
