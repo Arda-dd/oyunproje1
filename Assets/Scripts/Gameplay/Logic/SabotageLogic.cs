@@ -32,11 +32,11 @@ namespace Game.Gameplay
         public float StealCooldown = 9f;
         public float ReverseControlsCooldown = 18f;
         public float LightsOutCooldown = 15f;
-        public float FlourDuration = 3f;
-        public float FreezeDuration = 2f;
+        public float FlourDuration = 2f;
+        public float FreezeDuration = 1.2f;
         public float OilLifetime = 8f;
-        public float ReverseControlsDuration = 3f;
-        public float LightsOutDuration = 4f;
+        public float ReverseControlsDuration = 2f;
+        public float LightsOutDuration = 3f;
 
         public float CooldownOf(SabotageType type)
         {
