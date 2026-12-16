@@ -39,6 +39,8 @@ namespace Game.Editor.Setup
             Slider sfx = CreateSlider(panel.transform, "SfxSlider");
             Place((RectTransform)sfx.transform, -295f, new Vector2(500f, 30f));
 
+            UIFactory.FullscreenToggle(panel.transform);
+
             var menu = canvas.gameObject.AddComponent<PauseMenu>();
             EditorSetupUtil.SetRef(menu, "panel", panel.gameObject);
             EditorSetupUtil.SetRef(menu, "resumeButton", resume);

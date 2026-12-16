@@ -46,6 +46,7 @@ namespace Game.Editor.Setup
 
             Text info = UIFactory.Label(canvas.transform, "Info", "", 28, TextAnchor.MiddleCenter);
             Place(info.rectTransform, -350f, new Vector2(1400, 50f));
+            UIFactory.FullscreenToggle(canvas.transform);
             StatsPanel statsPanel = CreateStatsPanel(canvas.transform);
 
             var menu = canvas.gameObject.AddComponent<MainMenu>();
